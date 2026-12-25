@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paftadan metraj</title>
-<meta name="description" content="Statik ve mimari DWG'ni gönder, beton, kalıp, demir, duvar, sıva ve boya metrajını eleman eleman Excel olarak al.">
+<title>Paftadan, şantiye ve metraj paneli</title>
+<meta name="description" content="DWG’den metraj, puantaj, hakediş ve cari takibi tek panelde. Üye olmadan dene.">
 <link rel="stylesheet" href="font/inter.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f2f2ee);--soft:light-dark(#555551,#b6b6af);--plane:light-dark(#d8d8d4,#2c2c2a);--line:light-dark(#b9b9b3,#4a4a46);--mark:#F97316}
@@ -26,14 +26,40 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px;pa
 #son label{display:flex;gap:12px;align-items:center;margin-top:10px;font-size:16px}#son input{flex:1;min-height:44px;accent-color:var(--ink)}
 @media(max-width:860px){#hero{grid-template-columns:minmax(0,1fr)}#plan{border-right:0;border-bottom:1px solid var(--ink)}header nav{gap:8px}header nav a:not(.btn){display:none}header .btn{padding-inline:14px;font-size:15px}}
 </style>
-<header class="w"><b data-marka>Paftadan</b><nav><a href="#kapsam">Ne çıkar</a><a href="#nasil">Nasıl çalışır</a><a href="#soru">Sorular</a><a class="btn iki" style="display:inline-flex" href="panel/">Panel</a><a class="btn" href="#teklif">Teklif iste</a></nav></header>
+
+<style>
+:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#0F172A;--soft:#526077;--plane:#F1F5F9;--line:#E2E8F0;--mark:#F97316}
+body{font-size:16px}h1,h2,h3{font-weight:600;letter-spacing:-.02em}h1{line-height:1.08}
+.btn,button{border-radius:10px;font-weight:600;background:#EA580C;border-color:#EA580C;color:#0F172A}.btn:hover,button:hover{opacity:1;background:#F97316}.btn.iki{border-color:#CBD5E1;background:#fff}.btn.iki:hover{background:#F1F5F9}:focus-visible{outline-color:#C2410C}
+.koyu{background:#0F172A;color:#F1F5F9}.koyu .btn.iki{background:none;color:#fff;border-color:#475569}.koyu .btn.iki:hover{background:#1E293B}.koyu :focus-visible{outline-color:#FB923C}
+#ustbar{position:sticky;top:0;z-index:9}#ustbar b{display:flex;align-items:center;gap:10px}#ustbar b i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#EA580C;color:#0F172A}
+#acilis{padding-top:clamp(36px,5vw,72px);overflow:hidden}#acilis .me{display:grid;gap:20px;justify-items:start;max-width:820px}#acilis h1{font-size:clamp(36px,5.4vw,66px)}#acilis p{color:#CBD5E1;font-size:clamp(17px,1.5vw,20px)}#acilis .dg{display:flex;flex-wrap:wrap;gap:12px}
+#acilis .ek{position:relative;margin-top:clamp(32px,4vw,56px);margin-bottom:-2px;max-height:640px;overflow:hidden}#acilis .ek img{display:block;width:100%;height:auto;border-radius:14px 14px 0 0;border:1px solid #334155;border-bottom:0}
+#mod{background:#F8FAFC;display:grid;gap:clamp(48px,6vw,96px)}.bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:clamp(24px,4vw,64px);align-items:center}.bl:nth-of-type(even){grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.bl:nth-of-type(even) .me{order:2}.bl .me{display:grid;gap:14px}.bl h2{font-size:clamp(26px,2.8vw,38px)}.bl img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 18px 44px rgb(15 23 42/.12)}.bl p{color:var(--soft);font-size:17px}.bl a{color:#C2410C;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.lj{display:flex;flex-wrap:wrap;gap:8px}.lj i{font-style:normal;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;font-weight:600;border:1px solid}
+#canli{padding-block:clamp(48px,6vw,88px)}section#hero{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;margin-top:28px}#plan,#son{border-color:var(--line)!important}#anlat h1{font-size:clamp(24px,2.4vw,32px)}#sec button{border-radius:9px;background:#fff}#sec button[aria-pressed=true]{border-color:#EA580C}
+section#kapsam{background:#F8FAFC}section#kapsam .ik{gap:20px}section#kapsam .ik>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px}
+section#nasil{background:#fff}section#nasil ol{border-color:#0F172A}section#nasil li::before{border-radius:50%}section#nasil li:last-child::before{border-color:#0F172A}
+section#teslim{background:#F8FAFC}section#teslim .scroll{border-color:var(--line);border-radius:14px;background:#fff}section#soru{border-color:var(--line)}
+section#teklif{background:#0F172A;color:#F1F5F9;--ink:#F1F5F9;--soft:#CBD5E1}section#teklif input,section#teklif select,section#teklif textarea,section#teklif #msj{border-color:#475569;border-radius:10px;color:#0F172A}section#teklif button,section#teklif .btn{background:#EA580C!important;color:#0F172A!important;border-color:#EA580C!important}section#teklif :focus-visible{outline-color:#FB923C}
+@media(max-width:860px){.bl,.bl:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.bl:nth-of-type(even) .me{order:0}.bl img{aspect-ratio:1.05;object-fit:cover;object-position:left top}#ustbar b span{font-size:18px}#acilis .ek{max-height:560px}#acilis .ek img{max-width:340px;margin-inline:auto;border-radius:26px 26px 0 0;border-width:6px;border-color:#334155}}
+</style>
+<header id="ustbar" class="w koyu"><b><i><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" /> <path d="M14 6a6 6 0 0 1 6 6v3" /> <path d="M4 15v-3a6 6 0 0 1 6-6" /> <rect x="2" y="15" width="20" height="4" rx="1" /></svg></i><span data-marka>Paftadan</span></b><nav><a href="#mod">Panel</a><a href="#kapsam">Metraj</a><a href="#soru">Sorular</a><a class="btn iki" href="panel/">Panel</a><a class="btn" href="#teklif">Teklif iste</a></nav></header>
+<section id="acilis" class="w koyu"><div class="me"><h1>Metrajdan hakedişe, şantiyen tek panelde</h1><p>DWG’ni yükle, metrajı çıksın. Puantajı işaretle, hakedişi aç, imzaya hazır PDF’ini al.</p><div class="dg"><a class="btn" href="panel/">Paneli dene</a><a class="btn iki" href="#teklif">Metraj teklifi iste</a></div></div>
+<div class="ek"><picture><source media="(max-width:860px)" srcset="gorsel/telefon.webp" width="620" height="1272"><img src="gorsel/genel.webp" width="1800" height="1125" alt="Panelin genel bakış ekranı: personel, adam/gün, hakediş ve ilerleme kartları, aylık hakediş grafiği"></picture></div></section>
+<section id="mod" class="w band">
+<div class="bl"><div class="me"><h2>Çizimden metraja</h2><p>DWG veya DXF’i panele bırak. Kolon, duvar, döşeme ve kapıyı çizimin üzerinden seç, miktarı metraj cetveline geçsin.</p><p>Dosyan cihazından çıkmaz.</p><a href="panel/">Örnek çizimi aç</a></div><img src="gorsel/cizim.webp" width="1400" height="815" loading="lazy" alt="Çizim ekranı: örnek kat planında dış duvar seçili, miktarı hesaplanmış"></div>
+<div class="bl"><div class="me"><h2>Puantaj bir bakışta</h2><p>Güne dokun, durumu değişsin. Mesai saati hücrenin köşesinde görünür, brüt ve net ücret kendiliğinden hesaplanır.</p><div class="lj" aria-label="Tam gün, yarım gün, izinli, raporlu, devamsız"><i style="background:#CFF1E6;border-color:#6ED3B2;color:#0B5B43">X</i><i style="background:#FDEBCE;border-color:#F8C46C;color:#7A4C06">Y</i><i style="background:#D8E6FD;border-color:#8DB6FA;color:#1E4B96">İ</i><i style="background:#E8DEFD;border-color:#BFA3FA;color:#53379C">R</i><i style="background:#FCDADA;border-color:#F69A9A;color:#8E2A2E">D</i></div></div><img src="gorsel/puantaj.webp" width="1400" height="815" loading="lazy" alt="Puantaj ekranı: personel satırları ve renkli gün kutuları"></div>
+<div class="bl"><div class="me"><h2>Hakediş imzaya hazır</h2><p>Önceki hakedişi düşer, KDV tevkifatını, teminatı ve avansı hesaplar. İmza kutulu PDF’ini ve Excel’ini indirirsin.</p><a href="panel/">Örnek hakedişe bak</a></div><img src="gorsel/hakedis.webp" width="1400" height="815" loading="lazy" alt="Hakediş ekranı: iş kalemleri, gerçekleşme yüzdeleri ve tutarlar"></div>
+<p class="soft" style="font-size:14px">Ekranlardaki şantiye, kişi ve tutarlar örnektir.</p></section>
+<section id="canli" class="w"><h2>Burada dene: bir iş seç</h2><p class="soft" style="margin-top:10px">Planın üzerine dokun, miktarı anında gör.</p>
 <section id="hero">
 <div id="plan"></div>
-<div id="anlat"><h1>DWG’ni gönder, metrajın hazır gelsin</h1><p>Statik ve mimari projeden beton, kalıp, demir, duvar, sıva ve boya miktarlarını çıkarıyoruz. Her rakamın hangi elemandan geldiği yanında yazıyor.</p>
+<div id="anlat"><h1 role="heading" aria-level="3">Metrajı bize de yaptırabilirsin</h1><p>Statik ve mimari projeden beton, kalıp, demir, duvar, sıva ve boya miktarlarını çıkarıyoruz. Her rakamın hangi elemandan geldiği yanında yazıyor.</p>
 <div id="sec" role="group" aria-label="Örnek planda bir iş seç"></div>
 <div id="son" aria-live="polite"><span id="ad"></span><b id="q"></b><span class="soft" id="fo"></span><label>Kat <input id="kat" type="range" min="1" max="12" value="4"><span id="kn"></span></label></div>
 <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="#teklif">Projem için teklif iste</a><a class="btn iki" href="panel/">Örnek paneli dene</a></div><p class="soft" style="font-size:14px">Plan ve ölçüler örnektir.</p></div>
-</section>
+</section></section>
 
 <style>
 #kapsam .ik{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,72px);margin-top:32px}#kapsam ul{list-style:none;margin:16px 0 0;padding:0}#kapsam li{display:grid;grid-template-columns:minmax(0,11em) 1fr;gap:4px 20px;padding:12px 0;border-top:1px solid var(--line)}#kapsam li span{color:var(--soft)}
