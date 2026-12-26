@@ -1,7 +1,7 @@
 // Sitenin adı ve iletişim bilgilerin. Tırnakların içini doldur; boş kalan sitede görünmez.
 const SITE = {
   MARKA: 'Paftadan',
-  TEL: '',        // arama için: 90 ile başlar, boşluksuz: 905xxxxxxxxx
+  TEL: '905453805716',        // arama için: 90 ile başlar, boşluksuz: 905xxxxxxxxx
   WHATSAPP: '',   // boşsa TEL kullanılır
   EPOSTA: '',
   INSTAGRAM: '',  // kullanıcı adı
