@@ -31,6 +31,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px;pa
 :root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#0F172A;--soft:#526077;--plane:#F1F5F9;--line:#E2E8F0;--mark:#F97316}
 body{font-size:16px}h1,h2,h3{font-weight:600;letter-spacing:-.02em}h1{line-height:1.08}
 .btn,button{border-radius:10px;font-weight:600;background:#EA580C;border-color:#EA580C;color:#0F172A}.btn:hover,button:hover{opacity:1;background:#F97316}.btn.iki{border-color:#CBD5E1;background:#fff}.btn.iki:hover{background:#F1F5F9}:focus-visible{outline-color:#C2410C}
+.kn{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:52px;padding:10px 16px;border:1px solid #CBD5E1;border-radius:10px;text-decoration:none;color:inherit}.kn span{overflow-wrap:anywhere;text-align:right}.kn b{font-weight:600}.kns{font-size:14px;margin-top:4px}#birak{display:grid;gap:10px;justify-items:start;width:100%;max-width:620px;border:2px dashed #64748B;border-radius:16px;padding:22px 24px;background:#1E293B}#birak.uzer{border-color:#FB923C;background:#27364F}#birak p{font-size:15px}#birak .dg{margin-top:4px}#waB{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 20px;border-radius:999px;background:#25D366;color:#06281a;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgb(15 23 42/.3)}#ulas{display:grid;gap:10px;margin-top:20px}section#teklif .kn{border-color:#475569}
 .koyu{background:#0F172A;color:#F1F5F9}.koyu .btn.iki{background:none;color:#fff;border-color:#475569}.koyu .btn.iki:hover{background:#1E293B}.koyu :focus-visible{outline-color:#FB923C}
 #ustbar{position:sticky;top:0;z-index:9}#ustbar b{display:flex;align-items:center;gap:10px}#ustbar b i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#EA580C;color:#0F172A}
 #acilis{padding-top:clamp(36px,5vw,72px);overflow:hidden}#acilis .me{display:grid;gap:20px;justify-items:start;max-width:820px}#acilis h1{font-size:clamp(36px,5.4vw,66px)}#acilis p{color:#CBD5E1;font-size:clamp(17px,1.5vw,20px)}#acilis .dg{display:flex;flex-wrap:wrap;gap:12px}
@@ -45,7 +46,7 @@ section#teklif{background:#0F172A;color:#F1F5F9;--ink:#F1F5F9;--soft:#CBD5E1}sec
 @media(max-width:860px){.bl,.bl:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.bl:nth-of-type(even) .me{order:0}.bl img{aspect-ratio:1.05;object-fit:cover;object-position:left top}#ustbar b span{font-size:18px}#acilis .ek{max-height:560px}#acilis .ek img{max-width:340px;margin-inline:auto;border-radius:26px 26px 0 0;border-width:6px;border-color:#334155}}
 </style>
 <header id="ustbar" class="w koyu"><b><i><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" /> <path d="M14 6a6 6 0 0 1 6 6v3" /> <path d="M4 15v-3a6 6 0 0 1 6-6" /> <rect x="2" y="15" width="20" height="4" rx="1" /></svg></i><span data-marka>Paftadan</span></b><nav><a href="#mod">Panel</a><a href="#kapsam">Metraj</a><a href="#soru">Sorular</a><a class="btn iki" href="panel/">Panel</a><a class="btn" href="#teklif">Teklif iste</a></nav></header>
-<section id="acilis" class="w koyu"><div class="me"><h1>Metrajdan hakedişe, şantiyen tek panelde</h1><p>DWG’ni yükle, metrajı çıksın. Puantajı işaretle, hakedişi aç, imzaya hazır PDF’ini al.</p><div class="dg"><a class="btn" href="panel/">Paneli dene</a><a class="btn iki" href="#teklif">Metraj teklifi iste</a></div></div>
+<section id="acilis" class="w koyu"><div class="me"><h1>Metrajdan hakedişe, şantiyen tek panelde</h1><p>DWG’ni yükle, metrajı çıksın. Puantajı işaretle, hakedişi aç, imzaya hazır PDF’ini al.</p><div id="birak"><b>DWG veya DXF dosyanı buraya bırak</b><p>Metrajı panelde açılır. Üyelik yok, dosyan cihazından çıkmaz.</p><div class="dg"><button type="button" class="btn" id="sec1">Dosya seç</button><a class="btn iki" href="panel/">Örnek projeye bak</a></div><input type="file" id="dwg" accept=".dwg,.dxf" hidden><p id="akt" role="status"></p></div></div>
 <div class="ek"><picture><source media="(max-width:860px)" srcset="gorsel/telefon.webp" width="620" height="1272"><img src="gorsel/genel.webp" width="1800" height="1125" alt="Panelin genel bakış ekranı: personel, adam/gün, hakediş ve ilerleme kartları, aylık hakediş grafiği"></picture></div></section>
 <section id="mod" class="w band">
 <div class="bl"><div class="me"><h2>Çizimden metraja</h2><p>DWG veya DXF’i panele bırak. Kolon, duvar, döşeme ve kapıyı çizimin üzerinden seç, miktarı metraj cetveline geçsin.</p><p>Dosyan cihazından çıkmaz.</p><a href="panel/">Örnek çizimi aç</a></div><img src="gorsel/cizim.webp" width="1400" height="815" loading="lazy" alt="Çizim ekranı: örnek kat planında dış duvar seçili, miktarı hesaplanmış"></div>
@@ -100,14 +101,15 @@ section#teklif{background:#0F172A;color:#F1F5F9;--ink:#F1F5F9;--soft:#CBD5E1}sec
 #teklif :focus-visible{outline-color:#111}
 @media(max-width:860px){#teklif .ik{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){#teklif form{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="teklif" class="w band"><div class="ik"><div><h2>Projeni anlat, teklif verelim</h2><p style="margin-top:14px">Alanları doldur, mesajın hazır olsun. DWG dosyanı aynı mesajın ekinde gönder.</p><p id="taslak" style="margin-top:14px"></p></div>
+<section id="teklif" class="w band"><div class="ik"><div><h2>Projeni anlat, teklif verelim</h2><p style="margin-top:14px">Alanları doldur, mesajın hazır olsun. DWG dosyanı aynı mesajın ekinde gönder.</p><div id="ulas"></div></div>
 <form id="f"><label>Adın<input id="fad" maxlength="60" autocomplete="name"></label><label>Firman<input id="ffirma" maxlength="80" autocomplete="organization"></label><label>Proje türü<select id="ftur"><option>Konut</option><option>Ticari bina</option><option>Kamu binası</option><option>Fabrika veya depo</option><option>Diğer</option></select></label><label>İhtiyacın<select id="fis"><option>Kaba inşaat metrajı</option><option>İnce işler metrajı</option><option>Kaba ve ince işler</option><option>Puantaj ve hakediş paneli</option></select></label><label class="gen">Eklemek istediğin<textarea id="fnot" rows="3" maxlength="400" placeholder="Kat sayısı, il, ne zamana lazım"></textarea></label><p id="msj" class="gen" aria-live="polite"></p><div id="bag" class="gen"></div></form></div></section>
 <footer class="w soft" style="padding-block:24px;font-size:15px"><span data-marka>Paftadan</span>, inşaat projelerinden metraj çıkarma hizmeti.</footer>
 
 <script src="iletisim.js"></script>
+<script src="ulas.js"></script>
 <script>
 {
-const { TEL, EPOSTA } = SITE;
+const { EPOSTA } = SITE, TEL = ULAS.W;
 
 document.querySelectorAll('[data-marka]').forEach(e => e.textContent = SITE.MARKA);
 const $ = i => document.getElementById(i), n2 = x => x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -142,11 +144,14 @@ $('st').innerHTML = li([['Temel', 'Radye betonu, hatıl, grobeton ve yalıtım a
 $('mi').innerHTML = li([['Duvar', 'Kalınlığına göre ayrı, kapı boşlukları düşülmüş'], ['Sıva ve boya', 'Mahal mahal, projedeki kaplama koduna göre'], ['Döşeme kaplaması', 'Seramik, parke, mermer, şap ve tesviye'], ['Tavan', 'Asma tavan, alçı ve tavan boyası'], ['Kapı ve pencere', 'Koduna ve ölçüsüne göre adet']]);
 $('tb').innerHTML = [['S1 - S12', '30/60', '12 × 0,30 × 0,60 × 3,00', n2(A * 3) + ' m³']].flatMap(() => kolon.slice(0, 5).map((_, i) => `<tr><td>S${i + 1}<td>30/60 cm<td>0,30 × 0,60 × 3,00 m<td class="r">${n2(.54)} m³</tr>`)).join('') + `<tr><td>S6 - S12<td>30/60 cm<td>7 × 0,54 m³<td class="r">${n2(3.78)} m³</tr><tr class="top"><td colspan="3">Kolon betonu, bir kat<td class="r">${n2(A * 3)} m³</tr>`;
 
+const wB = document.createElement('a'); if (TEL) { wB.id = 'waB'; wB.target = '_blank'; wB.rel = 'noopener'; wB.textContent = 'WhatsApp’tan yaz'; document.body.append(wB); }
 const mesaj = () => { const v = i => $(i).value.trim(), kim = [v('fad'), v('ffirma')].filter(Boolean).join(', '); return `Merhaba, metraj için teklif almak istiyorum.${kim ? `\n${kim}` : ''}\nProje: ${v('ftur')}\nİhtiyaç: ${v('fis')}${v('fnot') ? `\n${v('fnot')}` : ''}\nDWG dosyasını ekte gönderiyorum.`; };
 $('bag').innerHTML = (TEL ? '<a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp’tan gönder</a>' : '') + (EPOSTA ? '<a class="btn" id="ep">E-posta yaz</a>' : '') + '<button type="button" id="kop">Mesajı kopyala</button>';
-$('taslak').textContent = TEL || EPOSTA ? [TEL && '+' + TEL, EPOSTA].filter(Boolean).join(', ') : '';
-const msj = () => { const m = mesaj(); $('msj').textContent = m; if (TEL) $('wa').href = `https://wa.me/${TEL}?text=${encodeURIComponent(m)}`; if (EPOSTA) $('ep').href = `mailto:${EPOSTA}?subject=${encodeURIComponent('Metraj teklifi')}&body=${encodeURIComponent(m)}`; };
+const msj = () => { const m = mesaj(); $('ulas').innerHTML = ULAS.liste(m); if (TEL) wB.href = `https://wa.me/${TEL}?text=${encodeURIComponent(m)}`; $('msj').textContent = m; if (TEL) $('wa').href = `https://wa.me/${TEL}?text=${encodeURIComponent(m)}`; if (EPOSTA) $('ep').href = `mailto:${EPOSTA}?subject=${encodeURIComponent('Metraj teklifi')}&body=${encodeURIComponent(m)}`; };
 $('f').oninput = msj; $('f').onsubmit = e => e.preventDefault(); msj();
+// Seçilen dosyayı panele taşır
+const gonder = async f => { if (!f) return; if (!/\.(dwg|dxf)$/i.test(f.name)) { $('akt').textContent = 'Yalnız DWG veya DXF dosyası açılır.'; return; } $('akt').textContent = f.name + ' panele aktarılıyor'; try { await ULAS.koy(f); location.href = 'panel/?dosya'; } catch { $('akt').textContent = 'Dosya aktarılamadı. Paneli açıp dosyanı oradan yükle.'; } }, bk = $('birak');
+$('sec1').onclick = () => $('dwg').click(); $('dwg').onchange = e => { gonder(e.target.files[0]); e.target.value = ''; }; bk.ondragover = e => { e.preventDefault(); bk.classList.add('uzer'); }; bk.ondragleave = () => bk.classList.remove('uzer'); bk.ondrop = e => { e.preventDefault(); bk.classList.remove('uzer'); gonder(e.dataTransfer.files[0]); };
 $('kop').onclick = async () => { try { await navigator.clipboard.writeText(mesaj()); $('kop').textContent = 'Kopyalandı'; } catch { $('kop').textContent = 'Mesajı seçip kopyala'; } };
 }
 </script>
