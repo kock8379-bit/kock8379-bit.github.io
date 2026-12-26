@@ -5,12 +5,12 @@ import { hakHesap } from './hesap.js';
 import { plan, kalemler, isciler, firmalar, hareketler, gunT, plan1, kalem2, isci2 } from './ornek.js';
 import * as M from './moduller.js';
 import * as Cz from './cizim.js';
-const CIZ = { genel: M.genelCiz, cizim: Cz.cizimCiz, metraj: M.mCiz, hakedis: M.hCiz, puantaj: M.pCiz, firma: M.fCiz, rapor: M.rCiz };
+const CIZ = { ...(document.getElementById('ana') ? { ana: M.genelCiz } : {}), genel: M.genelCiz, cizim: Cz.cizimCiz, metraj: M.mCiz, hakedis: M.hCiz, puantaj: M.pCiz, firma: M.fCiz, rapor: M.rCiz };
 V.ciz = () => {
   const o = V.mod === 'ornek', l = santiyeler(); if (!l.some(s => s.id === V.akt)) { V.akt = l[0].id; M.hSifir(); }
   $('seritY').textContent = o ? 'Örnek proje gösteriliyor. Buradaki değişiklikler kaydedilmez.' : !V.hazir ? 'Kayıtların yükleniyor.' : V.dbYok ? 'Bu görünümde kayıt yapılamıyor, sayfayı kapatınca girdiklerin silinir.' : 'Kendi projen açık. Kayıtlar yalnız bu tarayıcıda durur, düzenli yedek al.'; $('gecis').textContent = o ? 'Kendi projemi aç' : 'Örneğe bak'; $('gecis').className = o ? 'ana' : '';
   $('sant').innerHTML = l.map(s => `<option value="${es(s.id)}" ${s.id === V.akt ? 'selected' : ''}>${es(s.ad || 'Adsız şantiye')}</option>`).join('');
-  document.querySelectorAll('#menu nav button').forEach(b => b.dataset.s === V.sekme ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); for (const s in CIZ) $(s === 'cizim' ? 'cizim-b' : s).hidden = s !== V.sekme;
+  document.querySelectorAll('#menu nav button').forEach(b => b.dataset.s === V.sekme ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); for (const s in CIZ) $(s === 'cizim' ? 'cizim-b' : s).hidden = s !== V.sekme && !(s === 'genel' && V.sekme === 'ana'); if ($('ana2')) $('ana2').hidden = V.sekme !== 'ana';
   CIZ[V.sekme]();
 };
 V.git = s => { V.sekme = CIZ[s] ? s : 'genel'; V.ciz(); scrollTo(0, 0); };
@@ -19,7 +19,7 @@ document.querySelector('#menu nav').onclick = e => { const s = e.target.closest(
 $('gecis').onclick = () => V.gec(V.mod === 'ornek' ? 'gercek' : 'ornek');
 $('sant').onchange = e => { V.akt = e.target.value; M.hSifir(); V.ciz(); };
 $('hizP').onclick = M.bugunIsle; $('hizH').onclick = M.hakAc;
-let gen = innerWidth; addEventListener('resize', () => { if (innerWidth !== gen && V.sekme === 'genel') { gen = innerWidth; M.genelCiz(); } });
+let gen = innerWidth; addEventListener('resize', () => { if (innerWidth !== gen && ['genel', 'ana'].includes(V.sekme)) { gen = innerWidth; M.genelCiz(); } });
 { const c = coz(plan), O = ad => olcek(c.katman.find(l => l.ad === ad).o, .01), D = ornek, m = [{}, {}, {}], ayE = a => gunT(a, 1).slice(0, 7);
   D.ayar.set('proje', { id: 'proje', s: 0, ad: 'Başakşehir Konut Projesi', isveren: 'Örnek Yapı Kooperatifi', yuklenici: 'Örnek İnşaat', plan: Object.fromEntries(plan1.map((t, i) => [ayE(i - 2), t])) }); D.ayar.set('depo', { id: 'depo', s: 1, ad: 'İkitelli Lojistik Merkezi', isveren: 'Örnek Lojistik', yuklenici: 'Örnek İnşaat', plan: Object.fromEntries([1800000, 2600000, 4200000, 3900000].map((t, i) => [ayE(i), t])) });
   kalemler.forEach(([poz, ad, kat, y, ek, fiyat, mk, satir], i) => { const id = 'k' + i; D.kalem.set(id, { id, s: i, poz, ad, kat, dosya: kat ? 'Örnek' : '', y, br: YONTEM[y].br, o: kat ? O(kat) : {}, fiyat, satir, ...ek }); mk.forEach((q, j) => m[j][id] = q); });

@@ -2,7 +2,7 @@
 import { F, Q, TL, V, ayar, sirali, betik, trT, bugun, gunYaz, ayDoc } from './ortak.js';
 import { UCRET, KOD, gunD, ucretHesap, cari, yuv, sozQ } from './hesap.js';
 import { seciliHak, icmal, calisanlar, ayAd, ozet } from './moduller.js';
-const U = 'lib/';
+const U = new URL('lib/', import.meta.url).href;
 const yukle = async () => { if (!window.pdfMake) await betik(U + 'pdfmake.min.js'); if (!window.pdfMake.vfs) await betik(U + 'vfs_fonts.js'); return window.pdfMake; };
 const r = t => ({ text: t, alignment: 'right' }), b = t => ({ text: t, bold: true }), rb = t => ({ text: t, bold: true, alignment: 'right' }), hd = l => l.map((t, i) => ({ text: t.replace(/^>/, ''), style: 'th', alignment: t[0] === '>' ? 'right' : 'left' }));
 const cz = { hLineWidth: (i, n) => i === 0 || i === n.table.headerRows || i === n.table.body.length ? .9 : .3, vLineWidth: () => 0, hLineColor: () => '#333', paddingTop: () => 3, paddingBottom: () => 3, paddingLeft: () => 4, paddingRight: () => 4 };

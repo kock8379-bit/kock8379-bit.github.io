@@ -144,7 +144,7 @@ $('hrF').onsubmit = e => { e.preventDefault(); const t = say($('hrTu').value, 1)
 const pdfYukle = () => import('./pdf.js');
 document.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => { const d = $('durum'); d.textContent = 'PDF hazırlanıyor'; try { const p = await pdfYukle(), { ad, blob } = await p.uret(b.dataset.pdf, { hafta: $('rH').value || bugun(), ay: 'bu' in b.dataset ? V.ay : $('rA').value || V.ay, yil: $('rY').value || V.ay.slice(0, 4) }); await indir(ad, blob); } catch (e) { console.error(e); d.textContent = ''; bildir(e.kullanici || 'PDF hazırlanamadı.'); } });
 export function rCiz() { $('rH').value ||= bugun(); $('rA').value ||= V.ay; $('rY').value ||= V.ay.slice(0, 4); }
-const kitap = () => window.XLSX ? Promise.resolve(window.XLSX) : betik('lib/xlsx.full.min.js').then(() => window.XLSX);
+const kitap = () => window.XLSX ? Promise.resolve(window.XLSX) : betik(new URL('lib/xlsx.full.min.js', import.meta.url).href).then(() => window.XLSX);
 function tablolar() {
   const L = [], S = pb(), sf = (ad, a, g) => L.push([ad, a, g]), f = (t, x) => ({ t: 'n', v: t, f: x });
   const km = kalemler(), top = (l, k) => yuv(l.reduce((t, x) => t + (x[k] || 0), 0));
