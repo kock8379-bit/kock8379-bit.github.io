@@ -68,6 +68,23 @@ export function kolonDonati(c, w, kolonlar, H) {
 /** Radye ana donatısı: iki yönde, altta ve üstte. */
 export function temelDonati(c, w, A) { const T = yazilar(c, w), q = T.filter(t => /^Temel Ana Donat/i.test(t.s)), re = new RegExp(`^${CAP}\\s*(\\d+)\\s*/\\s*(\\d+)$`); for (const t of q) { const a = T.filter(z => re.test(z.s) && Math.hypot(z.x - t.x, z.y - t.y) < 6 * t.h)[0]; if (a) { const [, d, s] = a.s.match(re).map(Number); return { d, s, L: 4 * A / (s / 100), kg: 4 * A / (s / 100) * kgm(d) }; } } return null; }
 
+/* ---- döşeme donatısı: "Ø14/15 l=790 (Alt)" etiketi, altındaki demir çizgisi ve demirin döşendiği göz genişliği ---- */
+export function dosemeDonati(c, w) {
+  const K = kalipOku(c, w, null, true); if (!K.birim || !K.bul || K.doseme.length < 2) return null; const birim = K.birim, cm = .01 / birim, T = c.katman.flatMap(k => k.yazi).filter(t => t.x >= w.x0 && t.x <= w.x1 && t.y >= w.y0 && t.y <= w.y1), li = [], ort = {}; let eksik = 0, disi = 0;
+  const E = T.flatMap(t => { const m = t.s.match(/^\s*(?:[ƒøØφ]|%%c)\s*(\d+)\s*\/\s*(\d+(?:[.,]\d+)?)\s+L\s*=\s*(\d+(?:[.,]\d+)?)\s*(?:\((ALT|[ÜU]ST)\))?/i); return m ? [{ t, d: +m[1], s: sayi(m[2]), L: sayi(m[3]), ust: /^[ÜU]/i.test(m[4] || '') }] : []; }); if (E.length < 4) return null;
+  const P = parcalar(c, w).filter(p => p.u > 40 * cm);
+  for (const e of E) {
+    const C = Math.cos(e.t.r), S = Math.sin(e.t.r); let en = null;
+    for (const p of P) { const dx = (p.b[0] - p.a[0]) / p.u, dy = (p.b[1] - p.a[1]) / p.u; if (Math.abs(dx * S - dy * C) > .02) continue; const o = -(p.a[0] - e.t.x) * S + (p.a[1] - e.t.y) * C; if (Math.abs(o) > 2.2 * e.t.h) continue; let i0 = (p.a[0] - e.t.x) * C + (p.a[1] - e.t.y) * S, i1 = (p.b[0] - e.t.x) * C + (p.b[1] - e.t.y) * S; if (i0 > i1) [i0, i1] = [i1, i0]; if (i0 > 5 * cm || i1 < 0 || p.u < e.L * cm * .5 || p.u > e.L * cm * 1.05) continue; const f = Math.abs(p.u / cm - e.L) + Math.abs(o / cm) * 3; if (!en || f < en.f) en = { f, o, i0, i1 }; }
+    if (!en) { eksik++; continue; }
+    // Demir boyunca her 10 cm'de, içinde bulunulan gözün demire dik net genişliği
+    let gn = 0, ns = 0; const git = (x, y, d, yn) => { let u = 0; for (; u < 3000; u += 4) if (K.bul(x - S * yn * u * cm, y + C * yn * u * cm) !== d) break; return u; };
+    for (let i = en.i0 + 5 * cm; i < en.i1; i += 10 * cm) { const x = e.t.x + i * C - en.o * S, y = e.t.y + i * S + en.o * C, d = K.bul(x, y); if (!d) continue; const g = git(x, y, d, 1) + git(x, y, d, -1); gn += g; ns++; const a = (e.ust ? 'ust' : 'alt') + (Math.abs(C) > .7 ? 'X' : 'Y'); ort[a] = (ort[a] || 0) + g * 10 / 1e4; }
+    if (!ns) { disi++; continue; } gn /= ns; li.push({ no: '', d: e.d, n: Math.round(gn / e.s) + 1, L: e.L / 100 });
+  }
+  if (!li.length) return null; const A = K.doseme.reduce((t, d) => t + d.A, 0), m = new Map(); for (const q of li) { const k = q.d + '|' + q.L, o = m.get(k); o ? o.n += q.n : m.set(k, q); }
+  return { li: [...m.values()].map(q => ({ ...q, kg: q.n * q.L * q.d * q.d * .0061654 })), eksik, disi, A, ort, etiket: E.length };
+}
 export function ekOku(c, birim, plan) {
   const out = [], TT = yazilar(c), gor = new Set();
   const paf = (re, tur, f) => { for (const t of TT) { const s = t.s.replace(/%%[uUoO]/g, ''), m = s.match(re); if (!m) continue; const w = cerceve(c, t); if (!w) continue; const a = tur + m[1] + Math.round(w.x0); if (gor.has(a)) continue; gor.add(a); try { f(m, w); } catch (e) { console.error(tur, e); } } };
@@ -81,6 +98,10 @@ export function ekOku(c, birim, plan) {
   // Bir merdivenin bazı katlarda basamakları kesik çizilir; aynı ölçülü merdivende en sık çıkan sayıyı kullan
   const mer = out.filter(q => q.p.tur === 'merdiven').flatMap(q => q.r.merdiven); for (const q of mer) { const es = mer.filter(z => z.ad === q.ad && z.n === q.n && z.B === q.B), s = {}; for (const z of es) s[z.basamak] = (s[z.basamak] || 0) + 1; const en = +Object.entries(s).sort((a, b) => b[1] - a[1])[0][0]; if (en !== q.basamak && s[en] > 1) q.yeni = es.find(z => z.basamak === en); } for (const q of mer) if (q.yeni) { const { Ab, basamak, gen, V, kalip, As, sahanlik } = q.yeni; Object.assign(q, { Ab, basamak, gen, V, kalip, As, sahanlik }); delete q.yeni; }
   paf(/([+\-]?\d+[.,]\d+)\s*KOTU\s+TEMEL\s+DONATI/i, 'temelD', (m, w) => { const tm = out.find(q => q.p.tur === 'temel' && Math.abs(say(m[1]) - q.p.ust) < .01); if (!tm) return; const q = temelDonati(c, w, tm.r.A); if (q && !tm.r.don) tm.r.don = q; });
+  for (const t of TT) {
+    const m = t.s.replace(/%%[uUoO]/g, '').match(/([+\-]?\d+[.,]\d+)\s*KOTU\s+DONATI\s+PLANI/i), h = m && plan.find(q => q.p.tur === 'kalip' && !q.p.yapi && Math.abs(q.p.ust - sayi(m[1])) < .01); if (!h || h.r.demir) continue; const w = cerceve(c, t); if (!w) continue; let d = null; try { d = dosemeDonati(c, w); } catch (e) { console.error('dosemeD', e); } if (!d) continue;
+    h.r.demir = d.li; const k = Object.values(d.ort).map(v => v / d.A), kot = k.filter(v => v < .85 || v > 1.15).length; h.r.uyari = [...(h.r.uyari || []), `Döşeme demiri donatı planından hesaplandı: adet, kirişler arası genişliğin aralığa bölünmesidir. Köşe ve boşluk ilaveleri, sehpa ve fire dahil değil${d.eksik + d.disi ? `. ${d.etiket} etiketten ${d.eksik + d.disi} tanesi ölçülemedi` : ''}${kot ? '. Bu katta demirin kapladığı alan döşeme alanıyla tam örtüşmüyor, kontrol et' : ''}`];
+  }
   return out;
 }
 export function ekKalem(p, r) {

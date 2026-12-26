@@ -38,7 +38,7 @@ const cerBel = new WeakMap();
 /** Bir yazıyı içine alan pafta çerçevesi. */
 export function cerceve(c, t) { let q = cerBel.get(c); if (!q) { const l = []; for (const k of c.katman) for (const y of k.yol) for (let i = 1; i < y.p.length; i++) { const a = y.p[i - 1], b = y.p[i]; if (Math.abs(a[0] - b[0]) < 1 && Math.abs(a[1] - b[1]) > 700) l.push([a[0], Math.min(a[1], b[1]), Math.max(a[1], b[1])]); } const m = l.reduce((s, z) => Math.max(s, z[2] - z[1]), 0); cerBel.set(c, q = l.filter(z => z[2] - z[1] > m * .9)); } const y = q.filter(z => t.y >= z[1] && t.y <= z[2]), so = y.filter(z => z[0] <= t.x).reduce((s, z) => Math.max(s, z[0]), -Infinity), sa = y.filter(z => z[0] > t.x).reduce((s, z) => Math.min(s, z[0]), Infinity); return isFinite(so) && isFinite(sa) ? { x0: so, x1: sa, y0: y[0][1], y1: y[0][2] } : null; }
 
-export function kalipOku(c, w, etiket) {
+export function kalipOku(c, w, etiket, ham) {
   const T = yazilar(c, w), P = parcalar(c, w), kir = [];
   const Kt = T.filter(t => etiket ? etiket.test(t.s) : /^K[A-Z]?\d{2,4}[A-Z]?$/.test(t.s));
   for (const t of Kt) {
@@ -79,7 +79,7 @@ export function kalipOku(c, w, etiket) {
   for (const k of kiris) { const { C, S: s, ox, oy } = k.k, { i0, i1, p, q } = k.en; let kal = k.b / 100; for (const [o, y] of [[p.o, 1], [q.o, -1]]) { let v = 0, n = 0; for (let f = .1; f < 1; f += .1) { const i = i0 + (i1 - i0) * f, z = o + y * 8 * cm, g = G?.[Y(oy + i * s + z * C) * W + X(ox + i * C - z * s)]; n++; v += (dNo.get(g)?.d || 0) / 100; } kal += k.h / 100 - v / n; } k.V = k.b * k.h / 1e4 * k.L; k.kalip = kal * k.L; k.yer = [[ox + i0 * C - p.o * s, oy + i0 * s + p.o * C], [ox + i1 * C - p.o * s, oy + i1 * s + p.o * C], [ox + i1 * C - q.o * s, oy + i1 * s + q.o * C], [ox + i0 * C - q.o * s, oy + i0 * s + q.o * C]]; delete k.k; delete k.en; }
   for (const d of doseme) { d.V = d.A * d.d / 100; d.kalip = d.A; }
   const say = {}; for (const d of doseme) { const n = say[d.ad] = (say[d.ad] || 0) + 1; if (n > 1) d.ad += ` (${n})`; }
-  return { birim, kiris, doseme, eksik };
+  return { birim, kiris, doseme, eksik, ...(ham ? { bul: (x, y) => { const i = X(x), j = Y(y); return G && i >= 0 && j >= 0 && i < W && j < H ? dNo.get(G[j * W + i]) || null : null; } } : {}) };
 }
 
 /** Düzlemsel yüzeyler: çizgileri kesişim uçlarından böler, kapalı en küçük bölgeleri çıkarır. */
