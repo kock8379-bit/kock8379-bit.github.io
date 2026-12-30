@@ -49,8 +49,8 @@ export function coz(db) {
   let atlanan = 0, sayi = 0, tasma = false;
   const K = ad => { ad = ad || '0'; let k = kat.get(ad); if (!k) kat.set(ad, k = { ad, yol: [], tarama: [], yazi: [], blok: {}, gizli: false }); return k; };
   for (const l of db.tables?.LAYER?.entries || []) K(l.name).gizli = !!(l.off || l.frozen);
-  let renk = 7;
-  const ekle = (k, m, p, kapali) => { if (p.length < 2) return; if (++sayi > 3000000) { tasma = true; return; } p = p.map(q => uyg(m, q[0], q[1])); if (p.some(q => !isFinite(q[0]) || !isFinite(q[1]))) return; const a = p[0], z = p.at(-1); if (p.length > 3 && Math.hypot(a[0] - z[0], a[1] - z[1]) < 1e-6 * (1 + boy(p))) { p.pop(); kapali = true; } K(k).yol.push({ p, k: !!kapali && p.length > 2, c: renk }); };
+  let renk = 7, blokAd = null;
+  const ekle = (k, m, p, kapali) => { if (p.length < 2) return; if (++sayi > 3000000) { tasma = true; return; } p = p.map(q => uyg(m, q[0], q[1])); if (p.some(q => !isFinite(q[0]) || !isFinite(q[1]))) return; const a = p[0], z = p.at(-1); if (p.length > 3 && Math.hypot(a[0] - z[0], a[1] - z[1]) < 1e-6 * (1 + boy(p))) { p.pop(); kapali = true; } K(k).yol.push({ p, k: !!kapali && p.length > 2, c: renk, ...(blokAd && { b: blokAd }) }); };
   const kr = new Map((db.tables?.LAYER?.entries || []).map(l => [l.name, l.colorIndex]));
   const gez = (list, m0, ust, d, ustRenk = 7) => {
     for (const e of list || []) {
@@ -78,7 +78,7 @@ export function coz(db) {
             const ox = j * (e.columnSpacing || 0), oy = i * (e.rowSpacing || 0);
             const y = carp({ a: C, b: S, c: -S, d: C, e: e.insertionPoint.x + C * ox - S * oy, f: e.insertionPoint.y + S * ox + C * oy }, { a: sx, b: 0, c: 0, d: sy, e: -bp.x * sx, f: -bp.y * sy });
             if (!/^\*/.test(e.name) || /^\*U/i.test(e.name)) { const o = K(L).blok; o[e.name] = (o[e.name] || 0) + 1; (K(L).blokYer ||= []).push([e.name, ...uyg(m, e.insertionPoint.x, e.insertionPoint.y)]); }
-            gez(b.entities, carp(m, y), L, d + 1, R);
+            { const eski = blokAd; blokAd = /^\*(?!U)/i.test(e.name) ? eski : e.name; gez(b.entities, carp(m, y), L, d + 1, R); blokAd = eski; }
           } break; }
         case 'VIEWPORT': case 'ATTDEF': case 'POINT': break;
         default: atlanan++;
