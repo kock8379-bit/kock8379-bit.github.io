@@ -6,7 +6,7 @@
   --zemin: light-dark(#f6f5f0, #161615); --yuzey: light-dark(#ffffff, #21211f); --beton: light-dark(#efede5, #2d2c29);
   --cizgi: light-dark(#e5e2d9, #3a3934); --cizgi-koyu: light-dark(#d4cfc0, #57554c); --girdi: light-dark(#8f8b7e, #78756a);
   --murekkep: light-dark(#1c1c1a, #f3f2ec); --soluk: light-dark(#5e5d57, #b0aea4); --kirmizi: light-dark(#b3261e, #ff9c92);
-  --sari: #e5c428; --sari-basili: #d3b31c; --sari-ustu: #1c1c1a; --sari-yumusak: light-dark(#fdf9e7, #302c1a); --sari-izgara: rgb(28 28 26 / .07);
+  --sari: #e5c428; --sari-basili: #d3b31c; --sari-ustu: #1c1c1a; --sari-yumusak: light-dark(#fdf9e7, #302c1a); --sari-izgara: rgb(28 28 26 / .07); --yapi: light-dark(#e5c428, #8a7411);
   --golge: 0 1px 3px light-dark(rgb(20 20 18 / .04), rgb(0 0 0 / .3));
   /* Çizim alanı iki temada da koyudur; tuval bu değerleri okur, light-dark() kullanma. */
   --cizim-zemin: #1a1a19; --cizim-soluk: #66665f; --cizim-cizgi: #e9e8e1; --cizim-dugme: #f3f2ec; }
@@ -52,6 +52,11 @@
   .hero .dugme { border-color: var(--sari-ustu); background: transparent; color: var(--sari-ustu) }
   .hero .dugme-ana { background: var(--sari-ustu); color: #fff }
 
+  .ikon-kutu { @apply inline-grid flex-none place-items-center rounded-dugme bg-sari text-sari-ustu }
+  /* Milimetrik kâğıt zemini, çizimlerin arkasında. */
+  .izgara { background: linear-gradient(var(--cizgi) 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, var(--cizgi) 1px, transparent 1px) 0 0 / 20px 20px, var(--zemin) }
+  .yapi-dolu { transform-box: fill-box; transform-origin: bottom; animation: yuksel 700ms ease-out }
+
   .rozet { @apply inline-flex items-center rounded-full border border-cizgi-koyu px-2.5 py-0.5 text-[13px] leading-snug font-medium whitespace-nowrap }
   .rozet-sari { @apply border-sari bg-sari text-sari-ustu } .rozet-koyu { @apply border-murekkep bg-murekkep text-yuzey }
 }
@@ -62,6 +67,7 @@
   @media (prefers-reduced-motion: no-preference) { .kart-tikla:hover { transform: translateY(-2px) } }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+@keyframes yuksel { from { transform: scaleY(0) } }
 @media print {
   :root:root { color-scheme: light }
   * { background: none !important; box-shadow: none !important }

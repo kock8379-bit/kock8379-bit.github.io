@@ -27,7 +27,7 @@ export function DefterSayfasi() {
     const yukle = async (l: File[]) => { setYukleniyor(true); setHata(""); let n = 0;
       for (const f of l) try { const id = kimlik(); await fotoKaydet(id, await kucult(f)); d((x) => ({ ...x, fotolar: [...x.fotolar, id] })); } catch { n++; }
       if (n) setHata(`${n} fotoğraf eklenemedi. Dosya biçimi desteklenmiyor veya cihazda yer yok.`); setYukleniyor(false); };
-    return <div className="kap py-8"><Ust baslik="Şantiye defteri">{indirilebilir && g && <button className="dugme" onClick={() => print()}>Yazdır / PDF</button>}</Ust><p className="mt-1 hidden print:block">{santiye.ad}</p>
+    return <div className="kap py-8"><Ust ikon="defter" baslik="Şantiye defteri">{indirilebilir && g && <button className="dugme" onClick={() => print()}>Yazdır / PDF</button>}</Ust><p className="mt-1 hidden print:block">{santiye.ad}</p>
       <div className="mt-5 flex flex-wrap items-end gap-2 print:hidden"><button className="dugme w-11 px-0" aria-label="Önceki gün" onClick={() => setTarih(kaydir(tarih, -1))}>‹</button><input type="date" aria-label="Defter tarihi" className="w-44!" value={tarih} onChange={(o) => o.target.value && setTarih(o.target.value)} /><button className="dugme w-11 px-0" aria-label="Sonraki gün" onClick={() => setTarih(kaydir(tarih, 1))}>›</button></div>
       <p className="mt-2 text-sm text-soluk">{new Date(`${tarih}T12:00`).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}. <span className="print:hidden">Yazdıkça kaydedilir.</span></p>
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

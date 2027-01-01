@@ -4,14 +4,14 @@ import { kimlik, type Veri } from "@santiye/data";
 import { useState, type FormEvent } from "react";
 import { para, sayi, tarihYaz } from "../../components/bicim.ts";
 import { Alan, Bag, SantiyeGerek, Ust } from "../../components/Kabuk.tsx";
-import { BosDurum, Kart, Rozet } from "../../components/Kart.tsx";
+import { BosDurum, Cubuk, Kart, Rozet } from "../../components/Kart.tsx";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { SilDugmesi } from "../../components/SilDugmesi.tsx";
 
 type Degis = (f: (v: Veri) => Veri) => void;
 export const TaseronSayfasi = () => <SantiyeGerek baslik="Taşeron" ikon="taseron">{({ v, santiye, degistir }) => {
   const sz = v.sozlesmeler.filter((s) => s.santiyeId === santiye.id && s.tur === "taseron");
-  return <div className="kap py-8"><Ust baslik="Taşeron" /><p className="mt-2 max-w-[65ch] text-soluk">Sözleşme, birim fiyat ve hakediş "Hakediş" ekranında tutulur. Burada durumu izler, ceza yazarsın.</p>
+  return <div className="kap py-8"><Ust ikon="taseron" baslik="Taşeron" /><p className="mt-2 max-w-[65ch] text-soluk">Sözleşme, birim fiyat ve hakediş "Hakediş" ekranında tutulur. Burada durumu izler, ceza yazarsın.</p>
     {sz.length === 0 ? <div className="mt-6"><BosDurum ikon="taseron" baslik="Taşeron sözleşmesi yok" metin="Hakediş ekranında sözleşme ekle ve türünü Taşeron seç."><Bag b="hakedis" className="dugme dugme-ana">Hakedişe git</Bag></BosDurum></div>
       : <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">{sz.map((s) => <TaseronKarti key={s.id} s={s} v={v} degistir={degistir} />)}</div>}</div>;
 }}</SantiyeGerek>;
@@ -24,7 +24,7 @@ function TaseronKarti({ s, v, degistir }: { s: Sozlesme; v: Veri; degistir: Degi
   const isle = () => taslak && degistir((y) => ({ ...y, hakedisler: y.hakedisler.map((h) => (h.id === taslak.id ? { ...h, kesintiler: [...h.kesintiler, ...bekleyen.map((c) => ({ id: c.id, ad: `Ceza: ${c.ad}`, tutar: c.tutar }))] } : h)) }));
   const ozet: [string, string][] = [["Sözleşme bedeli", para(bedel)], ["Yapılan iş", para(son?.r.imalat ?? 0)], ["Ödenen net", para(net("odendi"))], ["Ödenecek net", para(net("onayli"))], ["Tutulan teminat", para(hesap.filter((x) => x.h.durum !== "taslak").reduce((t, x) => t + x.r.teminat, 0))]];
   return <Kart as="section" aria-label={s.taraf || "Adsız taşeron"}>
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h2>{s.taraf || "Adsız taşeron"}</h2>{taslak && <Rozet tur="sari">{taslak.no} nolu taslak</Rozet>}</div><p className="text-soluk">{s.konu || "İşin konusu girilmedi"}{bedel > 0 && son && `, işin %${sayi((100 * son.r.imalat) / bedel, 1)} kadarı yapıldı`}</p>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h2>{s.taraf || "Adsız taşeron"}</h2>{taslak && <Rozet tur="sari">{taslak.no} nolu taslak</Rozet>}</div><p className="text-soluk">{s.konu || "İşin konusu girilmedi"}{bedel > 0 && son && `, işin %${sayi((100 * son.r.imalat) / bedel, 1)} kadarı yapıldı`}</p>{bedel > 0 && <Cubuk oran={(100 * (son?.r.imalat ?? 0)) / bedel} className="mt-3 h-3" />}
     <dl className="mt-4 grid grid-cols-2 gap-4 border-y border-cizgi py-4 sm:grid-cols-3 lg:grid-cols-5">{ozet.map(([a, d]) => <div key={a}><dt className="etiket">{a}</dt><dd className="font-medium tabular-nums">{d}</dd></div>)}</dl>
     <h3 className="mt-5 text-lg font-medium">Cezalar</h3>
     <CezaFormu ekle={(c) => degistir((y) => ({ ...y, cezalar: [...y.cezalar, { ...c, id: kimlik(), sozlesmeId: s.id }] }))} />

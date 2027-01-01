@@ -31,7 +31,7 @@ export function PuantajSayfasi() {
     const isaretsiz = gorunen.filter((p) => p.aktif && !v.puantaj[`${p.id}|${tarih}`]);
     return (
       <div className="kap py-8">
-        <Ust baslik="Puantaj">{indirilebilir && g === "ay" && <button className="dugme" onClick={() => indir(`puantaj-${ay}.csv`, "\ufeff" + [["Ad", "Görev", "Gün", "Mesai (saat)", "Gün tutarı", "Mesai tutarı", "Hakediş", "Avans", "Kalan"], ...ozet.map(({ p, o }) => [hucre(p.ad), hucre(p.gorev), ...[o.gun, o.mesai, o.gunTutari, o.mesaiTutari, o.brut, o.avans, o.kalan].map(trMetin)])].map((r) => r.join(";")).join("\n"), "text/csv")}>CSV indir</button>}</Ust>
+        <Ust ikon="puantaj" baslik="Puantaj">{indirilebilir && g === "ay" && <button className="dugme" onClick={() => indir(`puantaj-${ay}.csv`, "\ufeff" + [["Ad", "Görev", "Gün", "Mesai (saat)", "Gün tutarı", "Mesai tutarı", "Hakediş", "Avans", "Kalan"], ...ozet.map(({ p, o }) => [hucre(p.ad), hucre(p.gorev), ...[o.gun, o.mesai, o.gunTutari, o.mesaiTutari, o.brut, o.avans, o.kalan].map(trMetin)])].map((r) => r.join(";")).join("\n"), "text/csv")}>CSV indir</button>}</Ust>
         <Sekmeler etiket="Görünüm" secili={g} sec={setG} liste={[["gun", "Günlük"], ["ay", "Aylık"], ["personel", "Personel"]]} />
 
         {g !== "personel" && kisiler.length === 0 && <div className="mt-6"><BosDurum ikon="puantaj" baslik="Personel yok" metin="Puantaj tutmak için önce çalışanları ve yevmiyelerini ekle."><button className="dugme dugme-ana" onClick={() => setG("personel")}>Personel ekle</button></BosDurum></div>}

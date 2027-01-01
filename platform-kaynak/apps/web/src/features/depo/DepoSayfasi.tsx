@@ -4,7 +4,7 @@ import { kimlik, type Veri } from "@santiye/data";
 import { useState, type FormEvent } from "react";
 import { hucre, indir, para, tarihYaz, trMetin } from "../../components/bicim.ts";
 import { Alan, SantiyeGerek, useOrtam, Ust } from "../../components/Kabuk.tsx";
-import { BilgiNotu, BosDurum, Kart, Rozet, Sekmeler } from "../../components/Kart.tsx";
+import { BilgiNotu, BosDurum, Cubuk, Kart, Rozet, Sekmeler } from "../../components/Kart.tsx";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { SilDugmesi } from "../../components/SilDugmesi.tsx";
 
@@ -18,7 +18,7 @@ export function DepoSayfasi() {
   return <SantiyeGerek baslik="Depo ve satınalma" ikon="depo">{({ v, santiye, degistir }) => {
     const mal = v.malzemeler.filter((m) => m.santiyeId === santiye.id), ad = new Map(mal.map((m) => [m.id, m])), stok = v.stok.filter((h) => ad.has(h.malzemeId)).sort((a, b) => b.tarih.localeCompare(a.tarih));
     const csv = () => indir("stok-hareketleri.csv", "\ufeff" + [["Tarih", "Tür", "Malzeme", "Miktar", "Birim", "İrsaliye", "Açıklama"], ...stok.map((h) => { const m = ad.get(h.malzemeId)!; return [tarihYaz(h.tarih), h.tur === "giris" ? "Giriş" : "Çıkış", hucre(m.ad), trMetin(h.miktar), m.birim, hucre(h.irsaliyeNo), hucre(h.aciklama)]; })].map((r) => r.join(";")).join("\n"), "text/csv");
-    return <div className="kap py-8"><Ust baslik="Depo ve satınalma">{g === "stok" && indirilebilir && stok.length > 0 && <button className="dugme" onClick={csv}>CSV indir</button>}</Ust>
+    return <div className="kap py-8"><Ust ikon="depo" baslik="Depo ve satınalma">{g === "stok" && indirilebilir && stok.length > 0 && <button className="dugme" onClick={csv}>CSV indir</button>}</Ust>
       <Sekmeler etiket="Görünüm" secili={g} sec={setG} liste={[["stok", "Stok"], ["talep", "Talep ve sipariş"]]} />
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
         {g === "stok" && <MalzemeFormu ekle={(m) => degistir((y) => ({ ...y, malzemeler: [...y.malzemeler, { ...m, id: kimlik(), santiyeId: santiye.id }] }))} />}
@@ -39,8 +39,8 @@ function Stok({ mal, stok, v, degistir }: { mal: Malzeme[]; stok: StokHareketi[]
   const [tur, setTur] = useState<StokHareketi["tur"]>("cikis"), [mid, setMid] = useState(mal[0]!.id), [miktar, setMiktar] = useState<number | null>(null), [tarih, setTarih] = useState(() => yerelTarih()), [not, setNot] = useState(""), [sinir, setSinir] = useState(30), [hata, setHata] = useState("");
   const m = mal.find((x) => x.id === mid) ?? mal[0]!, kalan = stokOzeti(m.id, stok).kalan, fazla = tur === "cikis" && miktar !== null && miktar > kalan;
   const sil = (h: StokHareketi) => { const o = stokOzeti(h.malzemeId, stok.filter((x) => x.id !== h.id)); if (o.kalan < 0) { setHata("Bu giriş silinemez, gelen malzemenin bir kısmı kullanılmış. Önce çıkışı sil."); return; } setHata(""); degistir((y) => ({ ...y, stok: y.stok.filter((x) => x.id !== h.id) })); };
-  return <><Kart as="section" aria-labelledby="st-b" className="pb-2 sm:pb-3"><h2 id="st-b">Depodaki malzeme</h2><ul className="mt-3 border-t border-cizgi">{mal.map((x) => { const o = stokOzeti(x.id, stok), az = x.kritik > 0 && o.kalan <= x.kritik, bos = !stok.some((h) => h.malzemeId === x.id) && !v.talepler.some((t) => t.malzemeId === x.id); return <li key={x.id} className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 border-b border-cizgi py-2 last:border-0">
-      <span className="min-w-36 flex-1"><span className="font-medium">{x.ad}</span><span className="block text-sm text-soluk tabular-nums">Giren {mik(o.giris, x.birim)}, kullanılan {mik(o.cikis, x.birim)}</span></span>{az && <Rozet tur="sari">Azaldı</Rozet>}<strong className="text-lg font-medium tabular-nums">{mik(o.kalan, x.birim)}</strong>
+  return <><Kart as="section" aria-labelledby="st-b" className="pb-2 sm:pb-3"><h2 id="st-b">Depodaki malzeme</h2><p className="mt-1 text-sm text-soluk">Çubuk, gelen malzemeden kalanı gösterir. Kırmızı çizgi uyarı sınırıdır.</p><ul className="mt-3 border-t border-cizgi">{mal.map((x) => { const o = stokOzeti(x.id, stok), az = x.kritik > 0 && o.kalan <= x.kritik, bos = !stok.some((h) => h.malzemeId === x.id) && !v.talepler.some((t) => t.malzemeId === x.id); return <li key={x.id} className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 border-b border-cizgi py-2 last:border-0">
+      <span className="min-w-36 flex-1"><span className="font-medium">{x.ad}</span><span className="block text-sm text-soluk tabular-nums">Giren {mik(o.giris, x.birim)}, kullanılan {mik(o.cikis, x.birim)}</span>{o.giris > 0 && <Cubuk oran={(100 * o.kalan) / o.giris} isaret={x.kritik > 0 ? (100 * x.kritik) / o.giris : undefined} className="mt-1.5 h-2 max-w-md" />}</span>{az && <Rozet tur="sari">Azaldı</Rozet>}<strong className="text-lg font-medium tabular-nums">{mik(o.kalan, x.birim)}</strong>
       {bos && <SilDugmesi ad="Sil" onay="Malzemeyi sil?" sil={() => degistir((y) => ({ ...y, malzemeler: y.malzemeler.filter((k) => k.id !== x.id) }))} />}</li>; })}</ul></Kart>
     <Kart as="form" aria-label="Stok hareketi" onSubmit={(o: FormEvent) => { o.preventDefault(); if (!miktar || fazla) return; degistir((y) => ({ ...y, stok: [...y.stok, { id: kimlik(), malzemeId: m.id, tarih, tur, miktar, irsaliyeNo: tur === "giris" ? not.trim() : "", aciklama: tur === "cikis" ? not.trim() : "" }] })); setMiktar(null); setNot(""); }}>
       <h2>Giriş veya çıkış yaz</h2><div className="mt-4 grid grid-cols-2 items-end gap-3 lg:grid-cols-[minmax(0,1.5fr)_8rem_8rem_11rem_minmax(0,1.5fr)_auto]">

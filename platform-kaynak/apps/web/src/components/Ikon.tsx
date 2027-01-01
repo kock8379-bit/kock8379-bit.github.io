@@ -1,5 +1,7 @@
 /** İnce çizgili, tek renk ikonlar. Hep süs olarak durur, anlamı yanındaki yazı taşır. */
 const YOL = {
+  panel: "M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z",
+  vinc: "M7 21V4M11 21V4M4 21h10M3 7h18M7 4h4l9 3M18 7v5M16 12h4v3h-4zM7 11l4 4M7 15l4 4",
   santiye: "M4 21V9l8-5 8 5v12M2 21h20M9 21v-6h6v6M8 11h.01M12 11h.01M16 11h.01",
   metraj: "M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2",
   hakedis: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7M9 8h2",

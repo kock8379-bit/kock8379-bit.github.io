@@ -21,7 +21,7 @@ export function PozSayfasi() {
   const pozEkle = <button className="dugme dugme-ana" onClick={() => { setAra(""); setDis(""); degistir((y) => ({ ...y, pozlar: [{ id: kimlik(), pozNo: "", tanim: "", birim: "m²", disiplin: "kaba", fiyat: null }, ...y.pozlar] })); }}>Poz ekle</button>;
   return (
     <div className="kap py-8">
-      <Ust baslik="Poz kütüphanesi"><button className="dugme" aria-expanded={acik} onClick={() => setAcik(!acik)}>Excel'den yapıştır</button>
+      <Ust ikon="poz" baslik="Poz kütüphanesi"><button className="dugme" aria-expanded={acik} onClick={() => setAcik(!acik)}>Excel'den yapıştır</button>
         {v.pozlar.length > 0 && pozEkle}</Ust>
       <p className="mt-2 max-w-[65ch] text-soluk">Poz numaralarını ve birim fiyatları sen girersin. Hazır fiyat yüklü değildir.</p>
       {acik && <Kart as="form" className="mt-4" onSubmit={(o: FormEvent) => {

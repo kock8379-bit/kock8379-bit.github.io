@@ -20,7 +20,7 @@ export function KasaSayfasi() {
     const bakiye = v.cariler.map((c) => cariBakiye(c.id, el)), borc = -bakiye.filter((b) => b < 0).reduce((a, b) => a + b, 0), alacak = bakiye.filter((b) => b > 0).reduce((a, b) => a + b, 0);
     const isaretli = (h: Satir) => `${kasaYonu(h.tur) > 0 ? "+" : kasaYonu(h.tur) < 0 ? "−" : ""}${para(h.tutar)}`;
     const csv = () => indir("kasa.csv", "\ufeff" + [["Tarih", "Tür", "Cari", "Hesap", "Açıklama", "Tutar"], ...hepsi.map((h) => [tarihYaz(h.tarih), TUR[h.tur], hucre(cad.get(h.cariId ?? "") ?? ""), kasaYonu(h.tur) ? (h.hesap === "nakit" ? "Nakit" : "Banka") : "", hucre(h.aciklama), trMetin(h.tutar)])].map((r) => r.join(";")).join("\n"), "text/csv");
-    return <div className="kap py-8"><Ust baslik="Kasa ve cari">{indirilebilir && hepsi.length > 0 && <button className="dugme" onClick={csv}>CSV indir</button>}</Ust>
+    return <div className="kap py-8"><Ust ikon="kasa" baslik="Kasa ve cari">{indirilebilir && hepsi.length > 0 && <button className="dugme" onClick={csv}>CSV indir</button>}</Ust>
       <dl className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">{([["Nakit kasa", hesapBakiye("nakit", hepsi)], ["Banka", hesapBakiye("banka", hepsi)], ["Carilere borcumuz", borc], ["Carilerden alacağımız", alacak]] as const).map(([a, t]) => <Kart key={a} className="sm:p-5"><dt className="etiket">{a}</dt><dd className={`text-lg font-medium tabular-nums sm:text-2xl ${t < 0 ? "text-kirmizi" : ""}`}>{para(t).replace("-", "−")}</dd></Kart>)}</dl>
       <Sekmeler etiket="Görünüm" secili={g} sec={setG} liste={[["hareket", "Hareketler"], ["cari", "Cariler"]]} />
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">{g === "hareket" ? <>

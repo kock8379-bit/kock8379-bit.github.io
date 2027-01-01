@@ -20,12 +20,12 @@ export function HakedisSayfasi() {
     const ekle = () => { const id = kimlik(), f = new Map(v.pozlar.map((p) => [p.pozNo, p.fiyat]));
       degistir((y) => ({ ...y, sozlesmeler: [...y.sozlesmeler, { id, santiyeId: santiye.id, taraf: "", tur: "isveren", konu: "", oranlar: { kdv: 20, tevkifat: 0, stopaj: 0, teminat: 0, damga: 0 }, fiyatlar: Object.fromEntries(kalemler.map((k) => [k.id, f.get(k.pozNo) ?? 0])) }] }));
       setSec(id); setHSec(null); setAyar(true); };
-    if (!s) return <div className="kap py-8"><Ust baslik="Hakediş" /><div className="mt-6"><BosDurum ikon="hakedis" baslik="Sözleşme yok" metin="Hakediş bir sözleşmeye bağlıdır. İşveren veya taşeron sözleşmesini ekle; kalemler metraj cetvelinden gelir.">{kalemler.length ? <button className="dugme dugme-ana" onClick={ekle}>Sözleşme ekle</button> : <Bag b="metraj" className="dugme dugme-ana">Önce metraj gir</Bag>}</BosDurum></div></div>;
+    if (!s) return <div className="kap py-8"><Ust ikon="hakedis" baslik="Hakediş" /><div className="mt-6"><BosDurum ikon="hakedis" baslik="Sözleşme yok" metin="Hakediş bir sözleşmeye bağlıdır. İşveren veya taşeron sözleşmesini ekle; kalemler metraj cetvelinden gelir.">{kalemler.length ? <button className="dugme dugme-ana" onClick={ekle}>Sözleşme ekle</button> : <Bag b="metraj" className="dugme dugme-ana">Önce metraj gir</Bag>}</BosDurum></div></div>;
     const hl = v.hakedisler.filter((h) => h.sozlesmeId === s.id).sort((a, b) => a.no - b.no), h = hl.find((x) => x.id === hSec) ?? hl[hl.length - 1], son = hl[hl.length - 1];
     const yeni = () => { const id = kimlik(); degistir((y) => ({ ...y, hakedisler: [...y.hakedisler, { id, sozlesmeId: s.id, no: (son?.no ?? 0) + 1, tarih: yerelTarih(), durum: "taslak", ilerleme: { ...son?.ilerleme }, fiyatFarki: son?.fiyatFarki ?? 0, kesintiler: [] }] })); setHSec(id); setAyar(false); };
     return (
       <div className="kap py-8">
-        <Ust baslik="Hakediş"><button className="dugme" onClick={ekle}>Sözleşme ekle</button></Ust>
+        <Ust ikon="hakedis" baslik="Hakediş"><button className="dugme" onClick={ekle}>Sözleşme ekle</button></Ust>
         <Kart className="mt-6 print:hidden"><div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
           <Alan ad="Sözleşme"><select id="soz" value={s.id} onChange={(o) => { setSec(o.target.value); setHSec(null); setAyar(false); }}>{sz.map((x) => <option key={x.id} value={x.id}>{x.taraf || "Adsız"}, {x.tur === "isveren" ? "işveren" : "taşeron"}{x.konu && `, ${x.konu}`}</option>)}</select></Alan>
           <button className="dugme" aria-expanded={ayar} onClick={() => setAyar(!ayar)}>{ayar ? "Sözleşmeyi kapat" : "Sözleşme ve fiyatlar"}</button>
