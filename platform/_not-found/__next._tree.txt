@@ -1,4 +1,4 @@
 :HL["/platform/_next/static/chunks/1-vod-469r6s6.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"iRgx9IU9h3WdMc9r51sND","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"xrr1eQJwKC-pjAe5t9FBN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
