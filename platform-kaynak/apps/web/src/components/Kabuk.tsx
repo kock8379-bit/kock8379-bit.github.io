@@ -5,14 +5,14 @@ import { BosDurum } from "./Kart.tsx";
 import { Sahne } from "./Sahne.tsx";
 import { useKayitHatasi, useVeri } from "./useVeri.ts";
 
-export type Bolum = "panel" | "santiyeler" | "pozlar" | "dwg" | "metraj" | "puantaj" | "hakedis" | "taseron" | "depo" | "kasa" | "defter";
+export type Bolum = "panel" | "santiyeler" | "pozlar" | "dwg" | "metraj" | "puantaj" | "hakedis" | "taseron" | "depo" | "kasa" | "defter" | "tanitim";
 const BOLUMLER: [Bolum, string][] = [["panel", "Genel bakış"], ["dwg", "DWG'den metraj"], ["metraj", "Metraj cetveli"], ["hakedis", "Hakediş"], ["taseron", "Taşeron"], ["puantaj", "Puantaj"], ["depo", "Depo"], ["kasa", "Kasa"], ["defter", "Defter"], ["pozlar", "Pozlar"], ["santiyeler", "Şantiyeler"]];
 
-export const BOLUM_IKON: Record<Bolum, IkonAdi> = { panel: "panel", dwg: "cizim", metraj: "metraj", hakedis: "hakedis", taseron: "taseron", puantaj: "puantaj", depo: "depo", kasa: "kasa", defter: "defter", pozlar: "poz", santiyeler: "santiye" };
+export const BOLUM_IKON: Record<Bolum, IkonAdi> = { panel: "panel", dwg: "cizim", metraj: "metraj", hakedis: "hakedis", taseron: "taseron", puantaj: "puantaj", depo: "depo", kasa: "kasa", defter: "defter", pozlar: "poz", santiyeler: "santiye", tanitim: "vinc" };
 
-export const BOLUM_RENK: Record<Bolum, string> = { panel: "renk-mavi", dwg: "renk-mavi", metraj: "renk-turuncu", hakedis: "renk-yesil", taseron: "renk-mor", puantaj: "renk-mavi", depo: "renk-turuncu", kasa: "renk-yesil", defter: "renk-mor", pozlar: "renk-mavi", santiyeler: "renk-turuncu" };
+export const BOLUM_RENK: Record<Bolum, string> = { panel: "renk-mavi", dwg: "renk-mavi", metraj: "renk-turuncu", hakedis: "renk-yesil", taseron: "renk-mor", puantaj: "renk-mavi", depo: "renk-turuncu", kasa: "renk-yesil", defter: "renk-mor", pozlar: "renk-mavi", santiyeler: "renk-turuncu", tanitim: "renk-sari" };
 /** Ekranların karşılama cümleleri. */
-const CUMLE: Partial<Record<IkonAdi, string>> = {
+export const CUMLE: Partial<Record<IkonAdi, string>> = {
   cizim: "Çizimi bırak, gerisini bize bırak. Duvarı, kolonu, kapıyı okur; alanı, uzunluğu, adedi çıkarırız.",
   metraj: "Her ölçü yerli yerinde. Adet, en, boy, yükseklik yaz; minhası düşsün, toplamı kendiliğinden gelsin.",
   hakedis: "Emeğin karşılığı burada. Yüzdeyi gir, yeşil defter, kesintiler ve net ödeme hazır olsun.",
@@ -65,7 +65,7 @@ export function SantiyeGerek({ baslik, ikon, children }: { baslik: string; ikon:
   return <>{children({ ...d, santiye: d.santiye })}</>;
 }
 export const Ust = ({ baslik, ikon, children }: { baslik: string; ikon: IkonAdi; children?: ReactNode }) => (
-  <div className="afis"><div className="min-w-0"><h1 className="font-bold">{baslik}</h1><p className="mt-1.5 max-w-[56ch] leading-snug sm:text-lg print:hidden">{CUMLE[ikon]}</p>
+  <div className="afis"><div className="min-w-0"><h1 className="font-extrabold tracking-tight">{baslik}</h1><p className="mt-1.5 max-w-[56ch] leading-snug sm:text-lg print:hidden">{CUMLE[ikon]}</p>
     {children && <div className="mt-4 hidden flex-wrap gap-2 sm:flex print:hidden">{children}</div>}</div>
     <Sahne ad={ikon} className="w-28 self-end sm:w-60 print:hidden" />{children && <div className="col-span-full flex flex-wrap gap-2 sm:hidden print:hidden">{children}</div>}</div>);
 export const Alan = ({ ad, children, className = "" }: { ad: string; children: ReactNode; className?: string }) => <label className={`block ${className}`}><span className="etiket">{ad}</span>{children}</label>;

@@ -1,11 +1,12 @@
 "use client";
 import { cezaHakedisi, hakedisHesapla, puantajOzeti, stokOzeti, talepDurumu, yerelTarih, type Disiplin } from "@santiye/core";
-import { ornekVeri } from "@santiye/data";
 import { miktar, para, sayi } from "../../components/bicim.ts";
 import { Ikon } from "../../components/Ikon.tsx";
 import { ilerleme } from "../../components/ilerleme.ts";
 import { Bag, BOLUM_IKON, BOLUM_RENK } from "../../components/Kabuk.tsx";
-import { Yapi } from "../../components/Yapi.tsx";
+import { Maket } from "../../maket/Maket.tsx";
+import { oranla } from "../../maket/hedef.ts";
+import { TanitimSayfasi } from "../tanitim/TanitimSayfasi.tsx";
 import { GunGrafik } from "./GunGrafik.tsx";
 import { Baslik, Cubuk, Kart, KpiIzgara, KpiKarti } from "../../components/Kart.tsx";
 import { useVeri } from "../../components/useVeri.ts";
@@ -15,22 +16,7 @@ const DIS: Record<Disiplin, [string, string]> = { kaba: ["Kaba inşaat", "renk-t
 export function PanelSayfasi() {
   const d = useVeri();
   if (!d) return <div className="min-h-96" />;
-  if (!d.santiye) return (
-    <div className="kap grid grid-cols-[minmax(0,1fr)] gap-4 py-6 sm:gap-5 sm:py-8">
-      <section className="hero grid grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 py-10 sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_420px]"><div className="grid gap-5">
-        <h1 className="max-w-[16ch] font-bold sm:text-5xl">Şantiyen cebinde, işin yolunda</h1>
-        <p className="max-w-[56ch] text-lg">Çizimden metrajı çıkar, ekibini takip et, hakedişini dakikalar içinde hazırla. Şantiyeni ekle, hemen başlayalım.</p>
-        <div className="mt-2 flex flex-wrap gap-3"><Bag b="santiyeler" className="dugme dugme-ana">Şantiye ekle</Bag>
-          <button className="dugme" onClick={() => d.degistir(() => ornekVeri())}>Örnek şantiyeyi aç</button></div></div>
-        <Yapi oran={62} className="aspect-[8/5] w-full rounded-kart" />
-      </section>
-      <KpiIzgara>
-        <KpiKarti b="santiyeler" ad="Şantiye" deger={null} not="Henüz şantiye yok" />
-        <KpiKarti b="metraj" ad="Metraj kalemi" deger={null} not="Henüz metraj yok" />
-        <KpiKarti b="hakedis" ad="Taslak hakediş" deger={null} not="Henüz hakediş yok" />
-        <KpiKarti b="puantaj" ad="Bu ay işçilik" deger={null} not="Henüz puantaj yok" />
-      </KpiIzgara>
-    </div>);
+  if (!d.santiye) return <TanitimSayfasi />;
 
   const { v, santiye } = d, sz = v.sozlesmeler.filter((s) => s.santiyeId === santiye.id);
   const son = sz.map((s) => {
@@ -58,15 +44,16 @@ export function PanelSayfasi() {
     ...(kalem.length && !sz.length ? [["hakedis", "Hakediş için sözleşme ekle."]] as const : []),
   ];
   const saat = new Date().getHours(), selam = saat < 5 ? "İyi geceler" : saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar", disiplin = new Map(kalem.map((k) => [k.id, k.disiplin]));
+  const stoklar = v.malzemeler.filter((m) => m.santiyeId === santiye.id).map((m) => stokOzeti(m.id, v.stok)).filter((x) => x.giris > 0), doluluk = stoklar.length ? stoklar.reduce((a, x) => a + x.kalan / x.giris, 0) / stoklar.length : 0;
   const buAy = kayit.filter((k) => k.tarih.startsWith(ay)), hepsi = son.flatMap((x) => x.hepsi), taslak = hepsi.filter((h) => h.durum === "taslak").length;
 
   return (
     <div className="kap grid grid-cols-[minmax(0,1fr)] gap-4 py-6 sm:gap-5 sm:py-8">
-      <Kart as="section" aria-labelledby="ozet" className="grid grid-cols-[minmax(0,1fr)] overflow-hidden p-0! lg:grid-cols-[minmax(0,1fr)_400px]"><Yapi oran={oran} className="h-52 w-full sm:h-64 lg:order-2 lg:h-full lg:min-h-72" /><div className="kart-renk renk-sari p-5 sm:p-8">
-        <p className="text-lg font-medium">{selam}, {sahada ? `bugün ${sahada} kişi sahada` : "hayırlı işler"} 👷</p><h1 id="ozet" className="mt-1 font-bold">{santiye.ad}</h1>
+      <Kart as="section" aria-labelledby="ozet" className="grid grid-cols-[minmax(0,1fr)] overflow-hidden p-0! lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"><Maket surukle kadraj={() => ({ x: 0, y: 0.05, olcek: 0.9 })} yedek={oran} className="h-64 w-full sm:h-80 lg:order-2 lg:h-full lg:min-h-96" al={() => ({ ...oranla(oran), saat: saat + 0.5, kisi: Math.min(12, sahada), kamyon: 0, stok: doluluk, plan: oran > 0 ? 0 : 1, aci: 0.62 })} /><div className="kart-renk renk-sari p-5 sm:p-8">
+        <p className="text-lg font-medium">{selam}, {sahada ? `bugün ${sahada} kişi sahada` : "hayırlı işler"} 👷</p><h1 id="ozet" className="mt-1 font-extrabold tracking-tight">{santiye.ad}</h1>
         <p className="mt-1 text-soluk">{[santiye.isveren, santiye.il].filter(Boolean).join(", ")}{santiye.ornek && ". Buradaki veriler örnektir, fiyatlar gerçek değildir."}</p>
         <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <div><div className="etiket">Yapılan iş, KDV hariç</div><div className="text-4xl font-bold tabular-nums sm:text-5xl">{isv.length ? `${sayi(yapilan, 0)} TL` : "–"}</div>
+          <div><div className="etiket">Yapılan iş, KDV hariç</div><div className="text-4xl font-extrabold tracking-tight tabular-nums sm:text-6xl">{isv.length ? `${sayi(yapilan, 0)} TL` : "–"}</div>
             {bedel > 0 && <div className="renk-yesil"><Cubuk oran={oran} className="mt-3 h-4" /></div>}
             <div className="mt-2 text-sm text-soluk">{bedel ? `${sayi(bedel, 0)} TL'lik işin %${sayi(oran, 1)} kadarı tamam.` : "İşveren sözleşmesi eklenince ilerleme burada görünür."}</div></div>
           <dl className="grid grid-cols-2 content-start gap-4 border-t border-cizgi pt-5 md:grid-cols-1 md:border-t-0 md:border-l md:pt-0 md:pl-8">
@@ -89,6 +76,7 @@ export function PanelSayfasi() {
           <ul className="mt-2">{isler.length ? isler.map(([b, m], i) => <li key={i} className="border-b border-cizgi last:border-0"><Bag b={b} className="flex min-h-14 items-center justify-between gap-4 py-2"><span className="flex min-w-0 items-center gap-3"><span className={`ikon-kutu h-9 w-9 ${BOLUM_RENK[b]}`}><Ikon ad={BOLUM_IKON[b]} /></span><span>{m}</span></span><span aria-hidden="true">→</span></Bag></li>) : <li className="py-3 text-soluk">Her şey yolunda, bekleyen iş yok. Kolay gelsin!</li>}</ul></Kart>
           {kayit.length > 0 && <GunGrafik kayit={kayit} bugun={bugun} />}</div>
       </div>
+      <p className="text-center"><Bag b="tanitim" className="baglanti">Şantiyede bir günü izle</Bag></p>
     </div>
   );
 }
