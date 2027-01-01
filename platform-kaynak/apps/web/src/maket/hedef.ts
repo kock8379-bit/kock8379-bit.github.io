@@ -1,5 +1,5 @@
-/** Maketin durumu. Katlar 0-5 arası, kesirli olabilir. */
-export interface Hedef { saat: number; kat: number; duvar: number; boya: number; kisi: number; kamyon: number; stok: number; plan: number; aci: number }
-export const KAT = 5;
-/** Yapılan iş yüzdesinden maketin hali: iskelet önden gider, duvar ve boya arkadan gelir. */
-export const oranla = (oran: number) => { const o = (Math.min(100, Math.max(0, oran)) / 100) * KAT; return { kat: o > 0 ? Math.min(KAT, o + 1.2) : 0, duvar: o, boya: o >= KAT ? KAT : Math.max(0, o - 0.6) }; };
+/** Maketin durumu. Köprünün üç aşaması 0-1 arasıdır: ayaklar, tabliye, yol ve korkuluk. */
+export interface Hedef { saat: number; ayak: number; tabliye: number; bitis: number; kisi: number; kamyon: number; stok: number; plan: number; aci: number }
+const sik = (x: number) => Math.min(1, Math.max(0, x));
+/** Yapılan iş yüzdesinden köprünün hali: önce ayaklar, sonra tabliye, en son yol. Yakalar ancak işin sonunda birleşir. */
+export const oranla = (oran: number) => ({ ayak: sik(oran / 30), tabliye: sik((oran - 20) / 72), bitis: sik((oran - 92) / 8) });

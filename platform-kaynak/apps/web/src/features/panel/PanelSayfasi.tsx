@@ -49,7 +49,7 @@ export function PanelSayfasi() {
 
   return (
     <div className="kap grid grid-cols-[minmax(0,1fr)] gap-4 py-6 sm:gap-5 sm:py-8">
-      <Kart as="section" aria-labelledby="ozet" className="grid grid-cols-[minmax(0,1fr)] overflow-hidden p-0! lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"><Maket surukle kadraj={() => ({ x: 0, y: 0.05, olcek: 0.9 })} yedek={oran} className="h-64 w-full sm:h-80 lg:order-2 lg:h-full lg:min-h-96" al={() => ({ ...oranla(oran), saat: saat + 0.5, kisi: Math.min(12, sahada), kamyon: 0, stok: doluluk, plan: oran > 0 ? 0 : 1, aci: 0.62 })} /><div className="kart-renk renk-sari p-5 sm:p-8">
+      <Kart as="section" aria-labelledby="ozet" className="grid grid-cols-[minmax(0,1fr)] overflow-hidden p-0! lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"><Maket surukle kadraj={() => ({ x: 0, y: 0.05, olcek: 0.9 })} yedek={oran} className="h-64 w-full sm:h-80 lg:order-2 lg:h-full lg:min-h-96" al={() => ({ ...oranla(oran), saat: saat + 0.5, kisi: Math.min(12, sahada), kamyon: 0, stok: doluluk, plan: oran > 0 ? 0 : 1, aci: 0.45 })} /><div className="kart-renk renk-sari p-5 sm:p-8">
         <p className="text-lg font-medium">{selam}, {sahada ? `bugün ${sahada} kişi sahada` : "hayırlı işler"} 👷</p><h1 id="ozet" className="mt-1 font-extrabold tracking-tight">{santiye.ad}</h1>
         <p className="mt-1 text-soluk">{[santiye.isveren, santiye.il].filter(Boolean).join(", ")}{santiye.ornek && ". Buradaki veriler örnektir, fiyatlar gerçek değildir."}</p>
         <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

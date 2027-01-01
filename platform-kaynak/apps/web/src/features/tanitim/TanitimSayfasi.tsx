@@ -11,12 +11,12 @@ import { oranla, type Hedef } from "../../maket/hedef.ts";
 
 /** Günün durakları. Sayfa kaydıkça maket bir duraktan ötekine geçer. */
 const DURAK: [string, string, Hedef][] = [
-  ["06:30", "Gün doğuyor", { saat: 6.7, kat: 5, duvar: 3, boya: 2, kisi: 0, kamyon: 0, stok: 0.5, plan: 0, aci: 0.62 }],
-  ["08:00", "Çizim", { saat: 8, kat: 0, duvar: 0, boya: 0, kisi: 1, kamyon: 0, stok: 0.25, plan: 1, aci: 0.25 }],
-  ["10:00", "Ekip", { saat: 10, kat: 3.4, duvar: 0, boya: 0, kisi: 4, kamyon: 0, stok: 0.35, plan: 0, aci: 0.75 }],
-  ["13:00", "Malzeme", { saat: 13, kat: 5, duvar: 2.6, boya: 0, kisi: 4, kamyon: 1, stok: 1, plan: 0, aci: 0.95 }],
-  ["17:30", "Hakediş", { saat: 17.6, kat: 5, duvar: 3.25, boya: 2.6, kisi: 4, kamyon: 0, stok: 0.5, plan: 0, aci: 0.45 }],
-  ["20:30", "Defter", { saat: 20.6, kat: 5, duvar: 5, boya: 5, kisi: 0, kamyon: 0, stok: 0.15, plan: 0, aci: 0.7 }]];
+  ["06:30", "Gün doğuyor", { saat: 6.7, ayak: 1, tabliye: 0.5, bitis: 0, kisi: 0, kamyon: 0, stok: 0.5, plan: 0, aci: 0.5 }],
+  ["08:00", "Çizim", { saat: 8, ayak: 0, tabliye: 0, bitis: 0, kisi: 1, kamyon: 0, stok: 0.25, plan: 1, aci: 0.22 }],
+  ["10:00", "Ekip", { saat: 10, ayak: 1, tabliye: 0.34, bitis: 0, kisi: 4, kamyon: 0, stok: 0.35, plan: 0, aci: 0.6 }],
+  ["13:00", "Malzeme", { saat: 13, ayak: 1, tabliye: 0.66, bitis: 0, kisi: 4, kamyon: 1, stok: 1, plan: 0, aci: -0.35 }],
+  ["17:30", "Hakediş", { saat: 17.6, ayak: 1, tabliye: 0.63, bitis: 0, kisi: 4, kamyon: 0, stok: 0.5, plan: 0, aci: 0.4 }],
+  ["20:30", "Defter", { saat: 20.6, ayak: 1, tabliye: 1, bitis: 1, kisi: 0, kamyon: 0, stok: 0.15, plan: 0, aci: 0.5 }]];
 const KARTLAR: [Bolum, string][] = [["dwg", "DWG'den metraj"], ["metraj", "Metraj cetveli"], ["hakedis", "Hakediş"], ["taseron", "Taşeron"], ["puantaj", "Puantaj"], ["depo", "Depo ve satınalma"], ["kasa", "Kasa ve cari"], ["defter", "Şantiye defteri"]];
 const yumusak = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -38,22 +38,22 @@ export function TanitimSayfasi() {
   return <div className="tanitim">
     <div ref={kok} className="relative">
       <div className="sticky top-0 h-svh">
-        <Maket al={al} yedek={65} className="h-full w-full" kadraj={() => { const u = Math.min(0.4, ustR.current / innerHeight); return innerWidth < 1024 ? { x: 0, y: -0.21 - u * 0.3, olcek: 1.12 * (1 - u * 1.9) } : { x: 0.235, y: 0.05 - u / 2, olcek: 0.7 * (1 - u / 2) }; }} />
+        <Maket al={al} yedek={oran} gece={durak === 5} className="h-full w-full" kadraj={() => { const u = Math.min(0.4, ustR.current / innerHeight); return innerWidth < 1024 ? { x: 0, y: -0.21 - u * 0.3, olcek: 1.12 * (1 - u * 1.9) } : { x: 0.235, y: 0.02 - u / 2, olcek: 0.7 * (1 - u / 2) }; }} />
         <ol className={`absolute inset-x-0 bottom-[calc(1rem+var(--ust,0px))] z-10 mx-auto hidden w-fit gap-1 rounded-full p-1.5 sm:flex ${durak === 5 ? "bg-white/15 text-white" : "bg-white/70 text-[#1c1c1a]"}`} aria-label="Günün saatleri">{DURAK.map(([s, a], i) => <li key={s}><button aria-current={i === durak ? "step" : undefined} className={`min-h-11 rounded-full px-4 text-sm tabular-nums ${i === durak ? "bg-sari font-bold text-sari-ustu" : ""}`} onClick={() => git(i)}>{s}<span className="hidden lg:inline"> {a}</span></button></li>)}</ol>
       </div>
       <div className="pointer-events-none relative -mt-[100svh]">
-        <Durak saat="Şantiyede bir gün" buyuk baslik="Gün doğar, şantiye uyanır." metin="Çizimden hakedişe, ekipten kasaya kadar bütün şantiye tek yerde. Kaydır, bir günü birlikte yaşayalım.">{d && <div className="pointer-events-auto mt-6 flex flex-wrap gap-3">{basla}</div>}</Durak>
-        <Durak saat="08:00" baslik="Önce çizim konuşur." metin="DWG'yi bırak, duvarı ve boşluğu kendi bulsun. Kapı ve pencere kendiliğinden düşülür." sayi={sayi(o.duvar.net)} birim="m² duvar" liste={[["Düşülen boşluk", `${sayi(o.duvar.minha)} m²`], ["Hazır beton", `${sayi(o.beton)} m³`], ["Kalıp", `${sayi(o.kalip)} m²`]]} />
-        <Durak saat="10:00" baslik="Ekip sahada, bina yükseliyor." metin="Tam, yarım, yok. Bir dokunuşla işaretle, yevmiye ve mesai hesaplansın." sayi={`${o.v.personel.length}`} birim="kişi iş başında" liste={[["O günün yevmiyesi", `${sayi(o.gunluk.gun, 1)} gün`], ["Mesai", `${sayi(o.gunluk.mesai, 1)} saat`], ["İşçilik", para(o.gunluk.brut)]]} />
+        <Durak saat="Şantiyede bir gün" buyuk baslik="Gün doğar, şantiye uyanır." metin="İki yaka var, köprü yok. Kaydır, çizimden hakedişe kadar birlikte kuralım.">{d && <div className="pointer-events-auto mt-6 flex flex-wrap gap-3">{basla}</div>}</Durak>
+        <Durak saat="08:00" baslik="Önce çizim konuşur." metin="DWG'yi bırak, duvarı ve boşluğu kendi bulsun. Kapı ve pencere kendiliğinden düşülür." sayi={sayi(o.beton)} birim="m³ beton" liste={[["Kalıp", `${sayi(o.kalip)} m²`], ["Duvar", `${sayi(o.duvar.net)} m²`], ["Düşülen boşluk", `${sayi(o.duvar.minha)} m²`]]} />
+        <Durak saat="10:00" baslik="Ekip sahada, köprü uzuyor." metin="Tam, yarım, yok. Bir dokunuşla işaretle, yevmiye ve mesai hesaplansın." sayi={`${o.v.personel.length}`} birim="kişi iş başında" liste={[["O günün yevmiyesi", `${sayi(o.gunluk.gun, 1)} gün`], ["Mesai", `${sayi(o.gunluk.mesai, 1)} saat`], ["İşçilik", para(o.gunluk.brut)]]} />
         <Durak saat="13:00" baslik="Mikser kapıda, depo dolu." metin="Ne geldi, ne gitti, ne kaldı? Malzeme bitmeden haberin olsun." sayi={sayi(o.stok.kalan, 1)} birim={`${o.gz.birim} gazbeton kaldı`} liste={[["Gelen", `${sayi(o.stok.giris, 1)} ${o.gz.birim}`], ["Kullanılan", `${sayi(o.stok.cikis, 1)} ${o.gz.birim}`], ["Uyarı sınırı", `${sayi(o.gz.kritik, 1)} ${o.gz.birim}`]]} />
-        <Durak saat="17:30" baslik="Emeğin karşılığı kaç lira?" metin="Çubuğu oynat. Bina yükselsin, hakediş anında hesaplansın." sayi={sayi(hak.net, 0)} birim="TL net" liste={[["Yapılan iş", para(hak.imalat)], [`KDV %${hak.oranlar.kdv}`, para(hak.kdv)], ["Kesintiler", `−${para(hak.kesintiToplam)}`]]}>
+        <Durak saat="17:30" baslik="Emeğin karşılığı kaç lira?" metin={oran === 100 ? "Yakalar birleşti, yol açıldı. İlk arabalar geçiyor." : "Çubuğu oynat. Yakalar yaklaşsın, hakediş anında hesaplansın."} sayi={sayi(hak.net, 0)} birim="TL net" liste={[["Yapılan iş", para(hak.imalat)], [`KDV %${hak.oranlar.kdv}`, para(hak.kdv)], ["Kesintiler", `${hak.kesintiToplam ? "−" : ""}${para(hak.kesintiToplam)}`]]}>
           <label className="pointer-events-auto mt-4 block"><span className="flex justify-between font-bold"><span>Yapılan iş</span><span className="tabular-nums">%{oran}</span></span><input type="range" min={0} max={100} value={oran} className="kaydirac" onChange={(e) => { oranR.current = +e.target.value; setOran(+e.target.value); }} /></label></Durak>
         <Durak gece saat="20:30" baslik="Gün biter, kaydı kalır." metin="Hava, yapılan iş, fotoğraflar. Yarın biri sorarsa cevabı defterde.">{d && <div className="pointer-events-auto mt-6 flex flex-wrap gap-3">{basla}</div>}</Durak>
       </div>
     </div>
-    <section className="kap py-14 sm:py-20" aria-labelledby="tn-b"><h2 id="tn-b" className="max-w-[18ch] text-4xl leading-none font-extrabold tracking-tight sm:text-6xl">Bütün şantiye, tek çatı altında.</h2><p className="mt-4 max-w-[52ch] text-lg text-soluk">Bir yere yazdığın ötekine gider. Metraj hakedişe, avans kasaya, gelen malzeme deftere düşer.</p>
+    <section className="kap py-14 sm:py-20" aria-labelledby="tn-b"><h2 id="tn-b" className="max-w-[18ch] text-4xl leading-none font-extrabold tracking-tight sm:text-6xl">Sahadan ofise tek köprü.</h2><p className="mt-4 max-w-[52ch] text-lg text-soluk">Bir yere yazdığın ötekine gider. Metraj hakedişe, avans kasaya, gelen malzeme deftere düşer.</p>
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">{KARTLAR.map(([b, ad]) => <li key={b} className={BOLUM_RENK[b]}><Bag b={b} className="kart kart-tikla kart-renk flex h-full flex-col p-5"><Sahne ad={BOLUM_IKON[b]} className="mb-4 h-32 w-full" /><strong className="text-xl font-extrabold tracking-tight">{ad}</strong><span className="mt-1 text-soluk">{CUMLE[BOLUM_IKON[b]]}</span></Bag></li>)}</ul>
-      <p className="mt-8 text-sm text-soluk">Sayfadaki rakamlar örnek şantiyeden hesaplanır, fiyatlar gerçek değildir. Kayıtların bu cihazda kalır.</p></section>
+      <p className="mt-8 text-sm text-soluk">Sayfadaki rakamlar örnek konut şantiyesinden hesaplanır, fiyatlar gerçek değildir. Kayıtların bu cihazda kalır.</p></section>
   </div>;
 }
 
