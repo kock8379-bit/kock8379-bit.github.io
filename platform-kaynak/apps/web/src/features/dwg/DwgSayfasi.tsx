@@ -4,7 +4,7 @@ import {
   type Ayar, type BirimAdi, type BirimTahmini, type BoslukAyari, type CadCizim, type KatmanAyari, type Nesne, type Yontem,
 } from "@santiye/core";
 import { cizimdenAktar } from "@santiye/data";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { miktar, sayi } from "../../components/bicim.ts";
 import { Ikon } from "../../components/Ikon.tsx";
 import { Bag, useOrtam, Ust } from "../../components/Kabuk.tsx";
@@ -13,12 +13,16 @@ import { useVeri } from "../../components/useVeri.ts";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { CizimTuvali } from "./CizimTuvali.tsx";
 
-interface Acik { dosya: string; cizim: CadCizim; nesneler: Nesne[]; tahmin: BirimTahmini }
-interface Props { oku: (d: File) => Promise<CadCizim>; ornek?: () => Promise<File>; not?: string }
+/** kat: yalnızca örnek projenin çiziminde doludur. */
+interface Acik { dosya: string; cizim: CadCizim; nesneler: Nesne[]; tahmin: BirimTahmini; kat?: string }
+export interface KatPlani { ad: string; cizim: CadCizim }
+interface Props { oku: (d: File) => Promise<CadCizim>; ornek?: () => Promise<File>; ornekProje?: () => Promise<KatPlani[]>; not?: string }
+const ILK_KAT = "Zemin";
 
-export function DwgSayfasi({ oku, ornek, not }: Props) {
+export function DwgSayfasi({ oku, ornek, ornekProje, not }: Props) {
   const veri = useVeri(), { git } = useOrtam();
-  const [acik, setAcik] = useState<Acik | null>(null);
+  const [acikHam, setAcik] = useState<Acik | null>(null), [katlar, setKatlar] = useState<KatPlani[]>([]);
+  const ornekte = !!veri?.ornekte, acik = acikHam?.kat && !ornekte ? null : acikHam;
   const [ayar, setAyar] = useState<Ayar | null>(null);
   const [durum, setDurum] = useState<"bos" | "okunuyor">("bos");
   const [hata, setHata] = useState<string | null>(null);
@@ -26,16 +30,35 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
   const [hepsi, setHepsi] = useState(false), [uzerinde, setUzerinde] = useState(false);
   const girdi = useRef<HTMLInputElement>(null);
 
+  const yerlestir = (dosya: string, cizim: CadCizim, kat?: string) => {
+    const { nesneler, kesildi } = olc(cizim);
+    if (!nesneler.length) throw new Error("Model alanında çizim yok. Çizim kâğıt (layout) alanında olabilir.");
+    const tahmin = birimTahmin(cizim, nesneler);
+    let a = varsayilanAyar(cizim, nesneler, METRE[tahmin.oneri]);
+    // Örnek projede ölçülecek çizgisi olmayan katmanlar baştan kapalı gelir; kullanıcının kendi çiziminde uyarı olarak görünür.
+    if (kat) { const o = metrajCikar(cizim, nesneler, a).olcumler; a = { ...a, katmanlar: a.katmanlar.map((k) => (k.dahil && !o[k.ad]?.deger ? { ...k, dahil: false } : k)).sort((x, y) => Number(y.dahil) - Number(x.dahil)) }; }
+    setAcik({ dosya, cizim, nesneler, tahmin, kat }); setAyar(a); setSecili(null);
+    setHata(kesildi ? "Çizim çok büyük, tamamı açılamadı. Metraj eksik çıkar; gereksiz blokları silip yeniden yükle." : null);
+  };
+  const katAc = (k: KatPlani) => yerlestir(`Örnek proje, ${k.ad === "Çatı" ? "çatı planı" : `${k.ad.toLocaleLowerCase("tr")}${/kat/.test(k.ad) ? "" : " kat"} planı`}`, k.cizim, k.ad);
+
+  const proje = useRef(ornekProje), kat = useRef(katAc), sira = useRef(0);
+  useEffect(() => { kat.current = katAc; });
+  useEffect(() => {
+    if (!ornekte || !proje.current) return;
+    const no = ++sira.current;
+    setDurum("okunuyor");
+    proje.current().then((l) => { if (no !== sira.current) return; setKatlar(l); kat.current(l.find((k) => k.ad === ILK_KAT) ?? l[0]!); setDurum("bos"); })
+      .catch(() => { if (no === sira.current) { setHata("Örnek projenin çizimi yüklenemedi. Sayfayı yenileyip yeniden dene."); setDurum("bos"); } });
+    return () => { sira.current++; setDurum("bos"); };
+  }, [ornekte]);
+
   const ac = async (al: () => Promise<File> | File) => {
-    setDurum("okunuyor"); setHata(null);
+    sira.current++; setDurum("okunuyor"); setHata(null);
     try {
       const d = await al();
       if (!/\.(dwg|dxf)$/i.test(d.name)) throw new Error("Yalnızca .dwg ve .dxf dosyası açılır.");
-      const cizim = await oku(d), { nesneler, kesildi } = olc(cizim);
-      if (!nesneler.length) throw new Error("Model alanında çizim yok. Çizim kâğıt (layout) alanında olabilir.");
-      const tahmin = birimTahmin(cizim, nesneler);
-      setAcik({ dosya: d.name, cizim, nesneler, tahmin }); setAyar(varsayilanAyar(cizim, nesneler, METRE[tahmin.oneri])); setSecili(null);
-      if (kesildi) setHata("Çizim çok büyük, tamamı açılamadı. Metraj eksik çıkar; gereksiz blokları silip yeniden yükle.");
+      yerlestir(d.name, await oku(d));
     } catch (h) { setHata(h instanceof Error ? h.message : "Dosya okunamadı."); }
     setDurum("bos");
   };
@@ -82,6 +105,10 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
           <p className="mt-1 text-soluk">{acik.nesneler.length.toLocaleString("tr-TR")} nesne, {ayar.katmanlar.length} katman{kutu && `, plan ${sayi((kutu[2] - kutu[0]) * ayar.olcek)} × ${sayi((kutu[3] - kutu[1]) * ayar.olcek)} m`}</p></div>
         <button className="dugme" disabled={durum === "okunuyor"} onClick={() => girdi.current?.click()}>{durum === "okunuyor" ? "Okunuyor…" : "Başka dosya aç"}</button>
         {yukle}
+        {ornekte && katlar.length > 0 && <div className="min-w-0 basis-full">
+          <nav className="flex flex-wrap gap-2" aria-label="Örnek projenin katları">{katlar.map((k) => <button key={k.ad} aria-pressed={k.ad === acik.kat} className={`min-h-11 flex-none rounded-dugme border px-4 ${k.ad === acik.kat ? "border-murekkep bg-murekkep text-yuzey" : "border-girdi bg-yuzey"}`} onClick={() => katAc(k)}>{k.ad}</button>)}</nav>
+          {acik.kat && <p className="mt-3 max-w-[80ch] text-sm text-soluk">Örnek projenin gerçek mimari planı. Antet çıkarıldı; kapı yüksekliği 220 cm kabul edildi.</p>}
+        </div>}
       </div>
       {hata && <div className="kap pb-4">{hataKutusu}</div>}
 
