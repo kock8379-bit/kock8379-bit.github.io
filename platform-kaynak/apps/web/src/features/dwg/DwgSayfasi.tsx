@@ -6,9 +6,9 @@ import {
 import { cizimdenAktar } from "@santiye/data";
 import { useMemo, useRef, useState } from "react";
 import { miktar, sayi } from "../../components/bicim.ts";
-import { Ikon } from "../../components/Ikon.tsx";
-import { Bag, useOrtam } from "../../components/Kabuk.tsx";
-import { BilgiNotu, Kart } from "../../components/Kart.tsx";
+import { Sahne } from "../../components/Sahne.tsx";
+import { Bag, useOrtam, Ust } from "../../components/Kabuk.tsx";
+import { Baslik, BilgiNotu, Kart } from "../../components/Kart.tsx";
 import { useVeri } from "../../components/useVeri.ts";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { CizimTuvali } from "./CizimTuvali.tsx";
@@ -51,14 +51,14 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
 
   if (!acik || !ayar || !sonuc) return (
     <div className="kap py-8">
-      <h1>DWG'den metraj</h1>
-      <p className="mt-3 max-w-[60ch] text-soluk">Çizimi yükle. Katmanlar okunur, alan, uzunluk ve adetler hesaplanır. Sen kontrol edip metraj cetveline aktarırsın.</p>
+      <Ust ikon="cizim" baslik="DWG'den metraj" />
       <Kart className="kart-birak mt-6 grid min-h-80 place-content-center justify-items-center gap-5 text-center" data-uzerinde={uzerinde || undefined}
         onDragOver={(o) => { o.preventDefault(); setUzerinde(true); }} onDragLeave={(o) => { if (!o.currentTarget.contains(o.relatedTarget as Node | null)) setUzerinde(false); }}
         onDrop={(o) => { o.preventDefault(); setUzerinde(false); const d = o.dataTransfer.files[0]; if (d) void ac(() => d); }}>
         {durum === "okunuyor" ? <p role="status" className="text-lg">Çizim okunuyor…</p> : <>
-          <span className="text-soluk"><Ikon ad="cizim" boy={56} kalin={1} /></span>
-          <p className="text-xl font-medium">{uzerinde ? "Bırak, çizim açılsın" : "DWG veya DXF dosyasını buraya bırak"}</p>
+          <Sahne ad="cizim" className="w-52" />
+          <p className="text-xl font-medium">{uzerinde ? "Bırak, çizim açılsın" : "Çizimini buraya bırak, metrajı çıksın"}</p>
+          <p className="-mt-3 text-soluk">DWG ve DXF dosyaları açılır.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <button className="dugme dugme-ana" onClick={() => girdi.current?.click()}>Dosya seç</button>
             {ornek && <button className="dugme" onClick={() => void ac(ornek)}>Örnek planı aç</button>}
@@ -107,7 +107,7 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
           <p className="mt-2 text-sm text-soluk">{secili ? <>Seçili katman: <strong className="font-medium text-murekkep">{secili}</strong></> : "Bir çizgiye dokun, katmanı sarı görünsün. Soluk çizgiler metraja girmez."}</p>
         </div>
         <Kart as="section" aria-labelledby="katman-baslik">
-          <div className="flex items-center justify-between gap-3"><h2 id="katman-baslik">Katmanlar</h2>
+          <div className="flex items-center justify-between gap-3"><Baslik id="katman-baslik" ikon="katman">Katmanlar</Baslik>
             <button className="baglanti" onClick={() => setHepsi(!hepsi)}>{hepsi ? "Yalnız metraja girenler" : `Hepsini göster (${ayar.katmanlar.length})`}</button></div>
           <ul className="mt-2 border-t border-cizgi lg:max-h-[470px] lg:overflow-y-auto">
             {gorunen.map((k) => {
@@ -134,7 +134,7 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
       </div>
 
       {sonuc.uyarilar.length > 0 && <div className="kap pb-4 sm:pb-5"><Kart as="section" className="pb-2 sm:pb-3" aria-labelledby="uyari-baslik">
-        <h2 id="uyari-baslik">Kontrol edilecekler</h2>
+        <Baslik id="uyari-baslik" ikon="uyari" alt="Metrajı aktarmadan önce bunları kontrol et.">Bir göz at</Baslik>
         <ul className="mt-2">
           {sonuc.uyarilar.map((u, i) => <li key={i} className="flex min-h-11 flex-wrap items-center gap-x-2 border-b border-cizgi py-1 last:border-0">
             <strong className={`font-medium ${u.seviye === "hata" ? "text-kirmizi" : u.seviye === "bilgi" ? "text-soluk" : ""}`}>{{ hata: "Eksik", dikkat: "Dikkat", bilgi: "Bilgi" }[u.seviye]}</strong>
@@ -142,7 +142,7 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
         </ul></Kart></div>}
 
       {ayar.bosluklar.length > 0 && <div className="kap pb-4 sm:pb-5"><Kart as="section" aria-labelledby="bosluk-baslik">
-        <h2 id="bosluk-baslik">Kapı ve pencere boşlukları</h2>
+        <Baslik id="bosluk-baslik" ikon="cizim">Kapı ve pencere boşlukları</Baslik>
         <p className="mt-1 text-sm text-soluk">Ölçü blok adından okunur. Boş kalan ölçüyü gir, yoksa duvardan düşülmez.</p>
         <ul className="mt-3 grid gap-x-8 border-t border-cizgi sm:grid-cols-2">
           {ayar.bosluklar.map((b) => <li key={b.blok} className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] items-end gap-3 border-b border-cizgi py-3">
@@ -154,7 +154,7 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
 
       <div className="kap pb-8">
         <Kart as="section" serit="sari" aria-labelledby="sonuc-baslik">
-          <h2 id="sonuc-baslik">Çıkan metraj</h2>
+          <Baslik id="sonuc-baslik" ikon="metraj">Çıkan metraj</Baslik>
           {satirlar.length === 0 ? <p className="mt-3">Henüz kalem yok. Yukarıdan bir katman seçip ölçüm yöntemini belirle.</p> : <>
             <div className="mt-3 overflow-x-auto"><table className="w-full border-collapse tabular-nums">
               <thead><tr className="border-b border-murekkep text-left text-sm"><th className="py-2 pr-3 font-medium">İmalat</th><th className="hidden px-3 text-right font-medium sm:table-cell">Brüt</th><th className="hidden px-3 text-right sm:table-cell font-medium">Minha</th><th className="pl-3 text-right font-medium">Net</th></tr></thead>

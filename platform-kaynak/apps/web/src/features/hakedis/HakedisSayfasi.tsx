@@ -4,7 +4,7 @@ import { kimlik, type Veri } from "@santiye/data";
 import { useState } from "react";
 import { hucre, indir, miktar, para, sayi, tarihYaz, trMetin } from "../../components/bicim.ts";
 import { Alan, Bag, SantiyeGerek, useOrtam, Ust } from "../../components/Kabuk.tsx";
-import { BilgiNotu, BosDurum, Kart, Rozet } from "../../components/Kart.tsx";
+import { Baslik, BilgiNotu, BosDurum, Kart, Rozet } from "../../components/Kart.tsx";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { SilDugmesi } from "../../components/SilDugmesi.tsx";
 
@@ -46,7 +46,7 @@ function SozlesmeAyari({ s, v, degistir, kilitli }: { s: Sozlesme; v: Veri; degi
       <Alan ad="Tür"><select value={s.tur} onChange={(o) => d({ tur: o.target.value as Sozlesme["tur"] })}><option value="isveren">İşveren (biz alırız)</option><option value="taseron">Taşeron (biz öderiz)</option></select></Alan><Alan ad="İşin konusu"><input value={s.konu} onChange={(o) => d({ konu: o.target.value })} /></Alan></div>
     <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-5">{ORAN.map(([k, a]) => <Alan key={k} ad={a}><SayiGirdi olcu etiket={a} deger={s.oranlar[k]} degis={(x) => d({ oranlar: { ...s.oranlar, [k]: Math.min(x ?? 0, k === "tevkifat" ? 10 : 100) } })} /></Alan>)}</div>
     <p className="mt-2 max-w-[75ch] text-sm text-soluk">Oranlar işe ve tarihe göre değişir. Sözleşmene uygun oranı mali müşavirinle doğrula. Değişiklik yalnızca taslak hakedişe yansır.</p>
-    <h2 className="mt-6">Birim fiyatlar</h2>
+    <Baslik className="mt-6" ikon="poz">Birim fiyatlar</Baslik>
     <ul className="mt-2">{v.kalemler.filter((k) => k.santiyeId === s.santiyeId).map((k) => { const var_ = k.id in s.fiyatlar; return <li key={k.id} className="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-3 border-b border-cizgi py-2">
       <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={var_} onChange={(o) => { const f = { ...s.fiyatlar }; if (o.target.checked) f[k.id] = poz.get(k.pozNo) ?? 0; else delete f[k.id]; d({ fiyatlar: f }); }} /><span>{k.tanim || "Adsız kalem"}<span className="block text-sm text-soluk">{[k.pozNo, miktar(kalemToplami(k.satirlar).net, k.birim)].filter(Boolean).join(", ")}</span></span></label>
       {var_ && <SayiGirdi etiket={`${k.tanim} birim fiyatı`} deger={s.fiyatlar[k.id]!} degis={(f) => d({ fiyatlar: { ...s.fiyatlar, [k.id]: f ?? 0 } })} />}</li>; })}</ul>
@@ -68,7 +68,7 @@ function HakedisDetay({ h, onceki, sonMu, s, v, degistir, santiye }: { h: Hakedi
       <div className="flex flex-wrap items-end gap-2 print:hidden">{taslak && <input type="date" aria-label="Hakediş tarihi" className="w-44!" value={h.tarih} onChange={(e) => e.target.value && d((x) => ({ ...x, tarih: e.target.value }))} />}
         {indirilebilir && <><button className="dugme" onClick={csv}>CSV indir</button><button className="dugme" onClick={() => print()}>Yazdır / PDF</button></>}</div></header>
     {r.uyarilar.length > 0 && <BilgiNotu hata className="mt-4 print:hidden"><ul className="grid gap-1">{r.uyarilar.map((u) => <li key={u}>{u}</li>)}</ul></BilgiNotu>}
-    <Kart as="section" className="mt-4 pb-2 sm:mt-5 sm:pb-3" aria-labelledby="yd"><h3 id="yd" className="text-xl font-medium">Yeşil Defter</h3>
+    <Kart as="section" className="mt-4 pb-2 sm:mt-5 sm:pb-3" aria-labelledby="yd"><Baslik h="h3" ikon="defter" id="yd">Yeşil Defter</Baslik>
       {taslak && <p className="mt-1 max-w-[75ch] text-sm text-soluk print:hidden">Bugüne kadar yapılan toplam işi gir, yalnız bu ayı değil. Yüzde seçersen miktar metrajla birlikte değişir.</p>}
       {r.satirlar.length === 0 && <p className="mt-3">Sözleşmede kalem yok. "Sözleşme ve fiyatlar" bölümünden kalem seç.</p>}
       <ul className="mt-3 border-t border-cizgi">{r.satirlar.map((x) => { const i = h.ilerleme[x.kalemId] ?? { tip: "yuzde", deger: 0 }; return (
@@ -80,13 +80,13 @@ function HakedisDetay({ h, onceki, sonMu, s, v, degistir, santiye }: { h: Hakedi
         </li>); })}</ul></Kart>
     <div className="mt-4 grid items-start gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
       <Kart as="section" className="print:hidden" aria-label="Fiyat farkı ve kesintiler">{taslak && <>
-        <h3 className="text-xl font-medium">Fiyat farkı ve kesintiler</h3>
+        <Baslik h="h3" ikon="kasa">Fiyat farkı ve kesintiler</Baslik>
         <Alan ad="Kümülatif fiyat farkı (TL)" className="mt-3 max-w-64"><SayiGirdi etiket="Kümülatif fiyat farkı" deger={h.fiyatFarki} degis={(n) => d((x) => ({ ...x, fiyatFarki: n ?? 0 }))} /></Alan>
         <ul className="mt-4 grid gap-2">{h.kesintiler.map((k) => <li key={k.id} className="grid grid-cols-[minmax(0,1fr)_8rem_2.75rem] gap-2"><input aria-label="Kesinti adı" placeholder="Ceza, avans, malzeme" value={k.ad} onChange={(e) => d((x) => ({ ...x, kesintiler: x.kesintiler.map((y) => (y.id === k.id ? { ...y, ad: e.target.value } : y)) }))} />
           <SayiGirdi etiket="Kesinti tutarı" bosMetin="TL" deger={k.tutar || null} degis={(n) => d((x) => ({ ...x, kesintiler: x.kesintiler.map((y) => (y.id === k.id ? { ...y, tutar: n ?? 0 } : y)) }))} /><button className="h-11 text-xl text-soluk" aria-label={`Kesintiyi sil: ${k.ad}`} onClick={() => d((x) => ({ ...x, kesintiler: x.kesintiler.filter((y) => y.id !== k.id) }))}>×</button></li>)}</ul>
         <button className="baglanti mt-2" onClick={() => d((x) => ({ ...x, kesintiler: [...x.kesintiler, { id: kimlik(), ad: "", tutar: 0 }] }))}>Kesinti ekle</button></>}
         {!taslak && <p className="text-soluk">Bu hakediş kilitli. Metraj, fiyat veya oran değişse de rakamları değişmez; fark sonraki hakedişe girer.</p>}</Kart>
-      <Kart as="section" aria-labelledby="ic"><h3 id="ic" className="text-xl font-medium">Hakediş icmali</h3>
+      <Kart as="section" aria-labelledby="ic"><Baslik h="h3" ikon="hakedis" id="ic">Hakediş icmali</Baslik>
         <dl className="mt-3 tabular-nums">{hesap.map(([a, t, x], i) => <div key={i} className={`flex justify-between gap-4 py-1.5 ${x === "t" ? "border-y border-cizgi font-medium" : ""}`}><dt>{a}</dt><dd className="whitespace-nowrap">{sayi(t).replace("-", "−")}</dd></div>)}
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 border-t-2 border-murekkep pt-3"><dt>Net ödenecek</dt><dd className="text-3xl font-medium">{para(r.net)}</dd></div></dl>
         <div className="mt-5 flex flex-wrap items-center gap-4 print:hidden">

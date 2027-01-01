@@ -4,7 +4,7 @@ import { kimlik } from "@santiye/data";
 import { useState, type FormEvent } from "react";
 import { hucre, indir, para, sayi, trMetin } from "../../components/bicim.ts";
 import { Alan, SantiyeGerek, useOrtam, Ust } from "../../components/Kabuk.tsx";
-import { BosDurum, Kart, Sekmeler } from "../../components/Kart.tsx";
+import { Baslik, BosDurum, Kart, Sekmeler } from "../../components/Kart.tsx";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { SilDugmesi } from "../../components/SilDugmesi.tsx";
 
@@ -55,11 +55,11 @@ export function PuantajSayfasi() {
           <div className="mt-4 overflow-x-auto"><table className="border-collapse text-sm tabular-nums"><thead><tr><th className="sticky left-0 z-10 min-w-28 bg-yuzey pr-3 text-left font-medium">Ad</th>{ayGunleri(ay).map((t) => <th key={t} className={`w-9 border border-cizgi font-normal ${pazar(t) ? "bg-beton" : ""}`}>{+t.slice(8)}</th>)}<th className="pl-3 text-right font-medium">Gün</th></tr></thead>
             <tbody>{ozet.map(({ p, o }) => <tr key={p.id}><th className="sticky left-0 z-10 bg-yuzey pr-3 text-left font-normal">{p.ad}</th>{ayGunleri(ay).map((t) => { const k = v.puantaj[`${p.id}|${t}`], i = k ? GUN.findIndex((x) => x[0] === k.gun) : -1; return (
               <td key={t} className={`border border-cizgi p-0 ${pazar(t) ? "bg-beton" : ""}`}><button className={`relative block h-11 w-9 -outline-offset-3 pointer-coarse:w-11 ${k?.gun ? "bg-sari text-sari-ustu" : ""}`} aria-label={`${p.ad}, ${+t.slice(8)}: ${i < 0 ? "boş" : GUN[i]![1]}${k?.mesai ? `, ${k.mesai} saat mesai` : ""}`} onClick={() => isaretle(p, t, i === 2 ? null : { gun: GUN[i + 1]![0], ...(i === 1 ? { mesai: 0 } : {}) })}>{i < 0 ? "" : GUN[i]![2]}{k?.mesai ? <sup className="absolute top-0.5 right-0.5 text-[11px] leading-none">{trMetin(k.mesai)}</sup> : null}</button></td>); })}<td className="pl-3 text-right font-medium">{sayi(o.gun, 1)}</td></tr>)}</tbody></table></div></Kart>
-          <Kart className="pb-2 sm:pb-3"><h2>Ay sonu ödemesi</h2>
+          <Kart className="pb-2 sm:pb-3"><Baslik ikon="kasa">Ay sonunda kime ne ödenecek?</Baslik>
           <ul className="mt-3 border-t border-cizgi">{ozet.map(({ p, o }) => <li key={p.id} className="border-b border-cizgi py-3"><div className="flex justify-between gap-4"><span className="font-medium">{p.ad}</span><strong className="whitespace-nowrap font-medium tabular-nums">{para(o.kalan)}</strong></div>
             <div className="text-sm text-soluk tabular-nums">{sayi(o.gun, 1)} gün {para(o.gunTutari)}{o.mesai > 0 && `, ${sayi(o.mesai, 1)} saat mesai ${para(o.mesaiTutari)}`}{o.avans > 0 && `, avans −${para(o.avans)}`}</div></li>)}
             <li className="flex justify-between gap-4 py-3 text-lg"><span>Toplam ödenecek</span><strong className="font-medium tabular-nums">{para(top.kalan)}</strong></li></ul></Kart>
-          <Kart><h2>Avanslar</h2><AvansFormu kisiler={gorunen} ekle={(personelId, t, tutar) => degistir((y) => ({ ...y, avanslar: [...y.avanslar, { id: kimlik(), personelId, tarih: t, tutar }] }))} tarih={tarih} />
+          <Kart><Baslik ikon="kasa" alt="Verdiğin avansı yaz, ay sonunda düşülsün.">Avanslar</Baslik><AvansFormu kisiler={gorunen} ekle={(personelId, t, tutar) => degistir((y) => ({ ...y, avanslar: [...y.avanslar, { id: kimlik(), personelId, tarih: t, tutar }] }))} tarih={tarih} />
           <ul className="mt-3">{gorunen.flatMap((p) => ayAvans(p.id).map((a) => <li key={a.id} className="flex flex-wrap items-center justify-between gap-x-4 border-t border-cizgi"><span>{a.tarih.split("-").reverse().join(".")} {p.ad}, {para(a.tutar)}</span><SilDugmesi ad="Sil" onay="Avansı sil?" sil={() => degistir((y) => ({ ...y, avanslar: y.avanslar.filter((x) => x.id !== a.id) }))} /></li>))}</ul></Kart>
           <p className="max-w-[70ch] text-sm text-soluk">Tutarlar anlaşılan yevmiyeye göredir. SGK primi, gelir vergisi ve hafta tatili ücreti hesaba katılmaz, resmi bordro yerine geçmez.</p></section>}
 
@@ -71,7 +71,7 @@ export function PuantajSayfasi() {
             <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={p.aktif} onChange={(o) => duzenle(p.id, { aktif: o.target.checked })} />Çalışıyor</label>
             <SilDugmesi ad="Sil" onay="Puantajıyla sil?" sil={() => degistir((y) => ({ ...y, personel: y.personel.filter((x) => x.id !== p.id), avanslar: y.avanslar.filter((x) => x.personelId !== p.id), puantaj: Object.fromEntries(Object.entries(y.puantaj).filter(([, k]) => k.personelId !== p.id)) }))} /></li>)}</ul></Kart>}
           <p className="text-sm text-soluk">Yevmiye değişikliği yalnızca bundan sonra işaretlenen günlere uygulanır.</p>
-          <Kart><h2>Mesai kuralı</h2><div className="mt-4 grid max-w-xl grid-cols-2 items-end gap-4"><Alan ad="Günlük çalışma (saat)"><SayiGirdi olcu id="gs" etiket="Günlük çalışma saati" deger={v.mesai.gunlukSaat} degis={(s) => s && degistir((y) => ({ ...y, mesai: { ...y.mesai, gunlukSaat: s } }))} /></Alan>
+          <Kart><Baslik ikon="saat">Mesai nasıl hesaplansın?</Baslik><div className="mt-4 grid max-w-xl grid-cols-2 items-end gap-4"><Alan ad="Günlük çalışma (saat)"><SayiGirdi olcu id="gs" etiket="Günlük çalışma saati" deger={v.mesai.gunlukSaat} degis={(s) => s && degistir((y) => ({ ...y, mesai: { ...y.mesai, gunlukSaat: s } }))} /></Alan>
             <Alan ad="Mesai katsayısı"><SayiGirdi olcu id="mk" etiket="Mesai katsayısı" deger={v.mesai.katsayi} degis={(s) => s && degistir((y) => ({ ...y, mesai: { ...y.mesai, katsayi: s } }))} /></Alan></div></Kart></section>}
       </div>);
   }}</SantiyeGerek>;

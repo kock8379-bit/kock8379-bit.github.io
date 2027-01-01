@@ -23,7 +23,6 @@ export function PozSayfasi() {
     <div className="kap py-8">
       <Ust ikon="poz" baslik="Poz kütüphanesi"><button className="dugme" aria-expanded={acik} onClick={() => setAcik(!acik)}>Excel'den yapıştır</button>
         {v.pozlar.length > 0 && pozEkle}</Ust>
-      <p className="mt-2 max-w-[65ch] text-soluk">Poz numaralarını ve birim fiyatları sen girersin. Hazır fiyat yüklü değildir.</p>
       {acik && <Kart as="form" className="mt-4" onSubmit={(o: FormEvent) => {
         o.preventDefault();
         const r = pozYapistir(metin), yeni = r.pozlar.filter((p, i) => r.pozlar.findLastIndex((x) => x.pozNo === p.pozNo) === i), m = new Map(yeni.map((p) => [p.pozNo, p])), var_ = new Set(v.pozlar.map((p) => p.pozNo));

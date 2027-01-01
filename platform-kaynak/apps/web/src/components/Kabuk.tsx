@@ -2,12 +2,28 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { Ikon, type IkonAdi } from "./Ikon.tsx";
 import { BosDurum } from "./Kart.tsx";
+import { Sahne } from "./Sahne.tsx";
 import { useKayitHatasi, useVeri } from "./useVeri.ts";
 
 export type Bolum = "panel" | "santiyeler" | "pozlar" | "dwg" | "metraj" | "puantaj" | "hakedis" | "taseron" | "depo" | "kasa" | "defter";
 const BOLUMLER: [Bolum, string][] = [["panel", "Genel bakış"], ["dwg", "DWG'den metraj"], ["metraj", "Metraj cetveli"], ["hakedis", "Hakediş"], ["taseron", "Taşeron"], ["puantaj", "Puantaj"], ["depo", "Depo"], ["kasa", "Kasa"], ["defter", "Defter"], ["pozlar", "Pozlar"], ["santiyeler", "Şantiyeler"]];
 
 export const BOLUM_IKON: Record<Bolum, IkonAdi> = { panel: "panel", dwg: "cizim", metraj: "metraj", hakedis: "hakedis", taseron: "taseron", puantaj: "puantaj", depo: "depo", kasa: "kasa", defter: "defter", pozlar: "poz", santiyeler: "santiye" };
+
+export const BOLUM_RENK: Record<Bolum, string> = { panel: "renk-mavi", dwg: "renk-mavi", metraj: "renk-turuncu", hakedis: "renk-yesil", taseron: "renk-mor", puantaj: "renk-mavi", depo: "renk-turuncu", kasa: "renk-yesil", defter: "renk-mor", pozlar: "renk-mavi", santiyeler: "renk-turuncu" };
+/** Ekranların karşılama cümleleri. */
+const CUMLE: Partial<Record<IkonAdi, string>> = {
+  cizim: "Çizimi bırak, gerisini bize bırak. Duvarı, kolonu, kapıyı okur; alanı, uzunluğu, adedi çıkarırız.",
+  metraj: "Her ölçü yerli yerinde. Adet, en, boy, yükseklik yaz; minhası düşsün, toplamı kendiliğinden gelsin.",
+  hakedis: "Emeğin karşılığı burada. Yüzdeyi gir, yeşil defter, kesintiler ve net ödeme hazır olsun.",
+  taseron: "Ekiplerin ne yaptı, ne alacak? İşin gidişini izle, cezayı yaz, tek dokunuşla hakedişe işle.",
+  puantaj: "Bugün sahada kim var? Bir dokunuşla işaretle, yevmiye ve mesai kendiliğinden hesaplansın.",
+  poz: "Birim fiyatların tek rafta. Bir kez gir, metrajda ve hakedişte hep hazır olsun. Hazır fiyat yüklü değildir.",
+  depo: "Ne geldi, ne gitti, ne kaldı? Malzeme bitmeden haberin olsun, şantiye beklemesin.",
+  kasa: "Paranın izi kaybolmasın. Kasadaki, bankadaki, borç ve alacak tek bakışta önünde.",
+  defter: "Her günün bir hikâyesi var. Havayı, yapılan işi ve sahadan kareleri bugünden kaydet.",
+  santiye: "Bütün şantiyelerin bir arada. Birini seç, kaldığın yerden devam et.",
+};
 
 /** indirilebilir: dosya indirme ve yazdırma, deneme sayfasının çerçevesinde çalışmaz. */
 interface Ortam { git: (b: Bolum) => void; adres: (b: Bolum) => string; indirilebilir: boolean }
@@ -32,11 +48,11 @@ export function Kabuk({ etkin, children }: { etkin: Bolum; children: ReactNode }
             {d.v.santiyeler.map((s) => <option key={s.id} value={s.id}>{s.ad}</option>)}</select>}
         </div>
         <nav ref={menu} className="kap flex gap-5 overflow-x-auto" aria-label="Bölümler">
-          {BOLUMLER.map(([b, ad]) => <span key={b} aria-current={b === etkin ? "page" : undefined} className="flex-none"><Bag b={b} className={`flex min-h-12 min-w-11 items-center justify-center gap-1.5 border-b-4 whitespace-nowrap ${b === etkin ? "border-sari font-medium" : "border-transparent text-soluk"}`}><Ikon ad={BOLUM_IKON[b]} boy={18} />{ad}</Bag></span>)}
+          {BOLUMLER.map(([b, ad]) => <span key={b} aria-current={b === etkin ? "page" : undefined} className={`flex-none ${BOLUM_RENK[b]}`}><Bag b={b} className={`flex min-h-12 min-w-11 items-center justify-center gap-1.5 border-b-4 whitespace-nowrap ${b === etkin ? "border-sari font-medium" : "border-transparent text-soluk"}`}><span className="text-(--renk)"><Ikon ad={BOLUM_IKON[b]} boy={18} kalin={1.8} /></span>{ad}</Bag></span>)}
         </nav>
       </header>
       {hata && <p role="alert" className="bg-kirmizi px-4 py-2 text-center text-yuzey">Değişiklikler kaydedilemiyor. Tarayıcının depolama izni kapalı veya alanı dolu.</p>}
-      <main>{children}</main>
+      <main className={BOLUM_RENK[etkin]}>{children}</main>
     </>
   );
 }
@@ -48,5 +64,8 @@ export function SantiyeGerek({ baslik, ikon, children }: { baslik: string; ikon:
   if (!d.santiye) return <div className="kap grid gap-6 py-8"><Ust baslik={baslik} ikon={ikon} /><BosDurum ikon={ikon} baslik="Önce bir şantiye ekle" metin="Metraj, puantaj ve hakediş şantiyeye bağlı tutulur."><Bag b="santiyeler" className="dugme dugme-ana">Şantiye ekle</Bag></BosDurum></div>;
   return <>{children({ ...d, santiye: d.santiye })}</>;
 }
-export const Ust = ({ baslik, ikon, children }: { baslik: string; ikon: IkonAdi; children?: ReactNode }) => <div className="flex flex-wrap items-end justify-between gap-4"><h1 className="flex items-center gap-3"><span className="ikon-kutu h-11 w-11 print:hidden"><Ikon ad={ikon} boy={24} /></span>{baslik}</h1><div className="flex flex-wrap gap-2 print:hidden">{children}</div></div>;
+export const Ust = ({ baslik, ikon, children }: { baslik: string; ikon: IkonAdi; children?: ReactNode }) => (
+  <div className="afis"><div className="min-w-0"><h1 className="font-bold">{baslik}</h1><p className="mt-1.5 max-w-[56ch] leading-snug sm:text-lg print:hidden">{CUMLE[ikon]}</p>
+    {children && <div className="mt-4 hidden flex-wrap gap-2 sm:flex print:hidden">{children}</div>}</div>
+    <Sahne ad={ikon} className="w-28 self-end sm:w-60 print:hidden" />{children && <div className="col-span-full flex flex-wrap gap-2 sm:hidden print:hidden">{children}</div>}</div>);
 export const Alan = ({ ad, children, className = "" }: { ad: string; children: ReactNode; className?: string }) => <label className={`block ${className}`}><span className="etiket">{ad}</span>{children}</label>;

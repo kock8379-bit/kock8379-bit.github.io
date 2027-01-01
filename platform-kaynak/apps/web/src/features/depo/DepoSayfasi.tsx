@@ -4,7 +4,7 @@ import { kimlik, type Veri } from "@santiye/data";
 import { useState, type FormEvent } from "react";
 import { hucre, indir, para, tarihYaz, trMetin } from "../../components/bicim.ts";
 import { Alan, SantiyeGerek, useOrtam, Ust } from "../../components/Kabuk.tsx";
-import { BilgiNotu, BosDurum, Cubuk, Kart, Rozet, Sekmeler } from "../../components/Kart.tsx";
+import { Baslik, BilgiNotu, BosDurum, Cubuk, Kart, Rozet, Sekmeler } from "../../components/Kart.tsx";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { SilDugmesi } from "../../components/SilDugmesi.tsx";
 
@@ -31,6 +31,7 @@ export function DepoSayfasi() {
 function MalzemeFormu({ ekle }: { ekle: (m: Omit<Malzeme, "id" | "santiyeId">) => void }) {
   const [ad, setAd] = useState(""), [birim, setBirim] = useState("adet"), [kritik, setKritik] = useState<number | null>(null);
   return <Kart as="form" className="grid items-end gap-3 sm:grid-cols-[minmax(0,2fr)_8rem_12rem_auto]" onSubmit={(o: FormEvent) => { o.preventDefault(); if (!ad.trim()) return; ekle({ ad: ad.trim(), birim, kritik: kritik ?? 0 }); setAd(""); setKritik(null); }}>
+    <Baslik ikon="arti" className="sm:col-span-full mb-1" alt="Bir kez tanımla, sonra giriş ve çıkışını yaz.">Yeni malzeme tanımla</Baslik>
     <Alan ad="Malzeme adı"><input id="mz-ad" value={ad} onChange={(o) => setAd(o.target.value)} /></Alan><Alan ad="Birim"><select value={birim} onChange={(o) => setBirim(o.target.value)}>{BIRIM.map((b) => <option key={b}>{b}</option>)}</select></Alan>
     <Alan ad="Bu miktara inince uyar"><SayiGirdi etiket="Uyarı miktarı" bosMetin="Uyarma" deger={kritik} degis={setKritik} /></Alan><button className="dugme dugme-ana" disabled={!ad.trim()}>Malzeme ekle</button></Kart>;
 }
@@ -39,17 +40,17 @@ function Stok({ mal, stok, v, degistir }: { mal: Malzeme[]; stok: StokHareketi[]
   const [tur, setTur] = useState<StokHareketi["tur"]>("cikis"), [mid, setMid] = useState(mal[0]!.id), [miktar, setMiktar] = useState<number | null>(null), [tarih, setTarih] = useState(() => yerelTarih()), [not, setNot] = useState(""), [sinir, setSinir] = useState(30), [hata, setHata] = useState("");
   const m = mal.find((x) => x.id === mid) ?? mal[0]!, kalan = stokOzeti(m.id, stok).kalan, fazla = tur === "cikis" && miktar !== null && miktar > kalan;
   const sil = (h: StokHareketi) => { const o = stokOzeti(h.malzemeId, stok.filter((x) => x.id !== h.id)); if (o.kalan < 0) { setHata("Bu giriş silinemez, gelen malzemenin bir kısmı kullanılmış. Önce çıkışı sil."); return; } setHata(""); degistir((y) => ({ ...y, stok: y.stok.filter((x) => x.id !== h.id) })); };
-  return <><Kart as="section" aria-labelledby="st-b" className="pb-2 sm:pb-3"><h2 id="st-b">Depodaki malzeme</h2><p className="mt-1 text-sm text-soluk">Çubuk, gelen malzemeden kalanı gösterir. Kırmızı çizgi uyarı sınırıdır.</p><ul className="mt-3 border-t border-cizgi">{mal.map((x) => { const o = stokOzeti(x.id, stok), az = x.kritik > 0 && o.kalan <= x.kritik, bos = !stok.some((h) => h.malzemeId === x.id) && !v.talepler.some((t) => t.malzemeId === x.id); return <li key={x.id} className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 border-b border-cizgi py-2 last:border-0">
+  return <><Kart as="section" aria-labelledby="st-b" className="pb-2 sm:pb-3"><Baslik id="st-b" ikon="depo">Depoda ne var?</Baslik><p className="mt-1 text-sm text-soluk">Çubuk, gelen malzemeden kalanı gösterir. Kırmızı çizgi uyarı sınırıdır.</p><ul className="mt-3 border-t border-cizgi">{mal.map((x) => { const o = stokOzeti(x.id, stok), az = x.kritik > 0 && o.kalan <= x.kritik, bos = !stok.some((h) => h.malzemeId === x.id) && !v.talepler.some((t) => t.malzemeId === x.id); return <li key={x.id} className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 border-b border-cizgi py-2 last:border-0">
       <span className="min-w-36 flex-1"><span className="font-medium">{x.ad}</span><span className="block text-sm text-soluk tabular-nums">Giren {mik(o.giris, x.birim)}, kullanılan {mik(o.cikis, x.birim)}</span>{o.giris > 0 && <Cubuk oran={(100 * o.kalan) / o.giris} isaret={x.kritik > 0 ? (100 * x.kritik) / o.giris : undefined} className="mt-1.5 h-2 max-w-md" />}</span>{az && <Rozet tur="sari">Azaldı</Rozet>}<strong className="text-lg font-medium tabular-nums">{mik(o.kalan, x.birim)}</strong>
       {bos && <SilDugmesi ad="Sil" onay="Malzemeyi sil?" sil={() => degistir((y) => ({ ...y, malzemeler: y.malzemeler.filter((k) => k.id !== x.id) }))} />}</li>; })}</ul></Kart>
     <Kart as="form" aria-label="Stok hareketi" onSubmit={(o: FormEvent) => { o.preventDefault(); if (!miktar || fazla) return; degistir((y) => ({ ...y, stok: [...y.stok, { id: kimlik(), malzemeId: m.id, tarih, tur, miktar, irsaliyeNo: tur === "giris" ? not.trim() : "", aciklama: tur === "cikis" ? not.trim() : "" }] })); setMiktar(null); setNot(""); }}>
-      <h2>Giriş veya çıkış yaz</h2><div className="mt-4 grid grid-cols-2 items-end gap-3 lg:grid-cols-[minmax(0,1.5fr)_8rem_8rem_11rem_minmax(0,1.5fr)_auto]">
+      <Baslik ikon="giris" alt="Yaz ki stok hep doğru kalsın.">Malzeme geldi mi, gitti mi?</Baslik><div className="mt-4 grid grid-cols-2 items-end gap-3 lg:grid-cols-[minmax(0,1.5fr)_8rem_8rem_11rem_minmax(0,1.5fr)_auto]">
         <Alan ad="Malzeme" className="col-span-2 lg:col-span-1"><select value={m.id} onChange={(o) => setMid(o.target.value)}>{mal.map((x) => <option key={x.id} value={x.id}>{x.ad}</option>)}</select></Alan><Alan ad="Hareket"><select value={tur} onChange={(o) => setTur(o.target.value as StokHareketi["tur"])}><option value="cikis">Çıkış</option><option value="giris">Giriş</option></select></Alan>
         <Alan ad={`Miktar (${m.birim})`}><SayiGirdi etiket="Miktar" deger={miktar} degis={setMiktar} /></Alan><Alan ad="Tarih" className="col-span-2 lg:col-span-1"><input type="date" required value={tarih} onChange={(o) => setTarih(o.target.value)} /></Alan>
         <Alan ad={tur === "giris" ? "İrsaliye no" : "Nerede kullanıldı"} className="col-span-2 lg:col-span-1"><input value={not} onChange={(o) => setNot(o.target.value)} /></Alan><button className="dugme dugme-ana col-span-2 lg:col-span-1" disabled={!miktar || fazla}>Kaydet</button></div>
       {fazla && <p role="alert" className="mt-3 text-sm text-kirmizi">Depoda {mik(kalan, m.birim)} var, daha fazlası çıkamaz.</p>}</Kart>
     {hata && <BilgiNotu hata role="alert">{hata}</BilgiNotu>}
-    {stok.length > 0 && <Kart as="section" aria-labelledby="st-h" className="pb-2 sm:pb-3"><h2 id="st-h">Hareketler</h2><ul className="mt-3 border-t border-cizgi">{stok.slice(0, sinir).map((h) => { const x = mal.find((k) => k.id === h.malzemeId)!; return <li key={h.id} className="flex min-h-12 items-center gap-4 border-b border-cizgi py-1 last:border-0">
+    {stok.length > 0 && <Kart as="section" aria-labelledby="st-h" className="pb-2 sm:pb-3"><Baslik id="st-h" ikon="saat">Son giriş ve çıkışlar</Baslik><ul className="mt-3 border-t border-cizgi">{stok.slice(0, sinir).map((h) => { const x = mal.find((k) => k.id === h.malzemeId)!; return <li key={h.id} className="flex min-h-12 items-center gap-4 border-b border-cizgi py-1 last:border-0">
       <span className="min-w-0 flex-1">{x.ad}<span className="block text-sm break-words text-soluk">{[tarihYaz(h.tarih), h.irsaliyeNo && `irsaliye ${h.irsaliyeNo}`, h.aciklama].filter(Boolean).join(", ")}</span></span><span className="font-medium whitespace-nowrap tabular-nums">{h.tur === "giris" ? "+" : "−"}{mik(h.miktar, x.birim)}</span><SilDugmesi ad="Sil" onay="Emin misin?" sil={() => sil(h)} /></li>; })}</ul>
       {stok.length > sinir && <button className="dugme my-4" onClick={() => setSinir(sinir + 100)}>Daha fazla göster ({stok.length - sinir})</button>}</Kart>}</>;
 }
@@ -58,12 +59,16 @@ function Talepler({ mal, v, santiyeId, degistir }: { mal: Malzeme[]; v: Veri; sa
   const [mid, setMid] = useState(mal[0]!.id), [miktar, setMiktar] = useState<number | null>(null), [gerekli, setGerekli] = useState(""), [not, setNot] = useState("");
   const liste = v.talepler.filter((t) => t.santiyeId === santiyeId).sort((a, b) => b.no - a.no), m = mal.find((x) => x.id === mid) ?? mal[0]!;
   return <><Kart as="form" aria-label="Yeni talep" onSubmit={(o: FormEvent) => { o.preventDefault(); if (!miktar) return; degistir((y) => ({ ...y, talepler: [...y.talepler, { id: kimlik(), santiyeId, no: Math.max(0, ...y.talepler.filter((t) => t.santiyeId === santiyeId).map((t) => t.no)) + 1, tarih: yerelTarih(), malzemeId: m.id, miktar, gerekli, aciklama: not.trim(), teklifler: [], secilen: null, iptal: false }] })); setMiktar(null); setNot(""); }}>
-      <h2>Malzeme iste</h2><div className="mt-4 grid grid-cols-2 items-end gap-3 lg:grid-cols-[minmax(0,1.5fr)_8rem_11rem_minmax(0,1.5fr)_auto]">
+      <Baslik ikon="arti" alt="İste, teklifleri karşılaştır, en uygununa sipariş ver.">Sahaya ne lazım?</Baslik><div className="mt-4 grid grid-cols-2 items-end gap-3 lg:grid-cols-[minmax(0,1.5fr)_8rem_11rem_minmax(0,1.5fr)_auto]">
         <Alan ad="Malzeme" className="col-span-2 lg:col-span-1"><select value={m.id} onChange={(o) => setMid(o.target.value)}>{mal.map((x) => <option key={x.id} value={x.id}>{x.ad}</option>)}</select></Alan><Alan ad={`Miktar (${m.birim})`}><SayiGirdi etiket="İstenen miktar" deger={miktar} degis={setMiktar} /></Alan>
         <Alan ad="Gereken tarih"><input type="date" value={gerekli} onChange={(o) => setGerekli(o.target.value)} /></Alan><Alan ad="Nerede kullanılacak" className="col-span-2 lg:col-span-1"><input value={not} onChange={(o) => setNot(o.target.value)} /></Alan><button className="dugme dugme-ana col-span-2 lg:col-span-1" disabled={!miktar}>Talep aç</button></div></Kart>
     <datalist id="firma-listesi">{v.cariler.map((c) => <option key={c.id} value={c.ad} />)}</datalist>
     {liste.length === 0 ? <p className="text-soluk">Henüz talep yok. Talep aç, teklifleri yaz, birini seçince sipariş olur.</p> : <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5 lg:grid-cols-2 lg:items-start">{liste.map((t) => <TalepKarti key={t.id} t={t} m={mal.find((x) => x.id === t.malzemeId)!} v={v} degistir={degistir} />)}</ul>}</>;
 }
+
+const ASAMA: Record<TalepDurumu, number> = { talep: 1, teklif: 2, siparis: 3, kismi: 3, tamam: 4, iptal: 0 };
+/** Talebin yolculuğu: n'inci adıma gelindi. */
+const Asama = ({ n }: { n: number }) => <ol className="mt-4 grid grid-cols-4 gap-1.5 text-[13px]" aria-label="Aşama">{["İstendi", "Teklif", "Sipariş", "Geldi"].map((a, i) => <li key={a} aria-current={i + 1 === n ? "step" : undefined} className={i < n ? "font-bold" : "text-soluk"}><span className={`mb-1 block h-2 rounded-full ${i < n ? "bg-(--renk)" : "bg-beton"}`} />{a}</li>)}</ol>;
 
 function TalepKarti({ t, m, v, degistir }: { t: Talep; m: Malzeme; v: Veri; degistir: Degis }) {
   const [firma, setFirma] = useState(""), [fiyat, setFiyat] = useState<number | null>(null), [gelen, setGelen] = useState<number | null>(null), [irs, setIrs] = useState("");
@@ -73,8 +78,9 @@ function TalepKarti({ t, m, v, degistir }: { t: Talep; m: Malzeme; v: Veri; degi
   const fatura = () => sec && degistir((y) => { const var_ = y.cariler.find((c) => c.ad.toLocaleLowerCase("tr") === sec.firma.toLocaleLowerCase("tr")), id = var_?.id ?? kimlik();
     return { ...y, cariler: var_ ? y.cariler : [...y.cariler, { id, ad: sec.firma, tur: "tedarikci", telefon: "" }], kasa: [...y.kasa, { id: `fatura-${t.id}`, santiyeId: t.santiyeId, tarih: yerelTarih(), tur: "alis", cariId: id, hesap: "nakit", tutar, aciklama: `${t.no} nolu talep, ${m.ad}` }] }; });
   return <Kart as="li" serit={secimde ? "sari" : "soluk"}>
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h2>{m.ad}</h2><Rozet tur={secimde ? "sari" : durum === "siparis" || durum === "kismi" ? "koyu" : undefined}>{DURUM[durum]}</Rozet></div>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><Baslik ikon="depo">{m.ad}</Baslik><Rozet tur={secimde ? "sari" : durum === "siparis" || durum === "kismi" ? "koyu" : undefined}>{DURUM[durum]}</Rozet></div>
     <p className="mt-1 text-soluk">{t.no} nolu talep, {mik(t.miktar, m.birim)}{t.gerekli && `, ${tarihYaz(t.gerekli)} tarihine kadar`}{t.aciklama && `, ${t.aciklama}`}</p>
+    {!t.iptal && <Asama n={ASAMA[durum]} />}
     {secimde && <>{t.teklifler.length > 0 && <ul className="mt-3 border-t border-cizgi">{t.teklifler.map((q) => <li key={q.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-cizgi py-2"><span className="min-w-36 flex-1">{q.firma}<span className="block text-sm text-soluk tabular-nums">{para(q.birimFiyat)}/{m.birim}, toplam {para(yuvarla(q.birimFiyat * t.miktar))}</span></span>{t.teklifler.length > 1 && q.birimFiyat === enDusuk && <Rozet>En düşük</Rozet>}
         <button className="dugme" onClick={() => d((x) => ({ ...x, secilen: q.id }))}>Sipariş ver</button><SilDugmesi ad="Sil" onay="Emin misin?" sil={() => d((x) => ({ ...x, teklifler: x.teklifler.filter((k) => k.id !== q.id) }))} /></li>)}</ul>}
       <form className="mt-4 grid grid-cols-[minmax(0,1fr)_8rem] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_auto]" onSubmit={(o) => { o.preventDefault(); if (firma.trim() && fiyat) { d((x) => ({ ...x, teklifler: [...x.teklifler, { id: kimlik(), firma: firma.trim(), birimFiyat: fiyat }] })); setFirma(""); setFiyat(null); } }}>

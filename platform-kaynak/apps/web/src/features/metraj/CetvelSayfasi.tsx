@@ -3,8 +3,8 @@ import { icmal, kalemToplami, satirMiktari, yuvarla, type Birim, type MetrajKale
 import { kimlik, type SantiyeKalemi } from "@santiye/data";
 import { useState } from "react";
 import { hucre, indir, miktar, sayi, trMetin as tr } from "../../components/bicim.ts";
-import { Bag, SantiyeGerek, useOrtam } from "../../components/Kabuk.tsx";
-import { BosDurum, Kart } from "../../components/Kart.tsx";
+import { Bag, SantiyeGerek, useOrtam, Ust } from "../../components/Kabuk.tsx";
+import { Baslik, BosDurum, Kart } from "../../components/Kart.tsx";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { useVeri } from "../../components/useVeri.ts";
 
@@ -39,19 +39,16 @@ function Cetvel({ santiyeId }: { santiyeId: string }) {
   return (
     <div className="kap py-8">
       <datalist id="poz-listesi">{v.pozlar.map((p) => <option key={p.id} value={p.pozNo}>{p.tanim}</option>)}</datalist>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1>Metraj cetveli</h1>
-        <div className="flex flex-wrap gap-2">
+      <Ust ikon="metraj" baslik="Metraj cetveli">
           {kalemler.length > 0 && <button className="dugme" onClick={() => void kopyala()}>Excel için kopyala</button>}
           {kalemler.length > 0 && indirilebilir && <button className="dugme" onClick={() => indir("metraj.csv", "\ufeff" + tablo(kalemler, ";"), "text/csv")}>CSV indir</button>}
           <button className={`dugme ${kalemler.length ? "dugme-ana" : ""}`} onClick={yeniKalem}>Kalem ekle</button>
-        </div>
-      </div>
+      </Ust>
       <p role="status" className="mt-2 min-h-6 text-sm">{mesaj}{geri && <>Silindi. <button className="baglanti px-1" onClick={() => kaydet(geri)}>Geri al</button></>}</p>
 
       {kalemler.length === 0 ? <BosDurum ikon="metraj" baslik="Cetvel boş" metin="Çizimden metraj çıkar veya sağ üstten elle kalem ekle."><Bag b="dwg" className="dugme dugme-ana">DWG'den metraj çıkar</Bag></BosDurum> : <>
         <Kart as="section" aria-labelledby="icmal-baslik" className="pb-3 sm:pb-4">
-          <h2 id="icmal-baslik">İcmal</h2>
+          <Baslik id="icmal-baslik" ikon="liste">İcmal</Baslik>
           <ul className="mt-2">{icmal(kalemler).map((s, i) => <li key={i} className="flex justify-between gap-4 border-b border-cizgi py-2 last:border-0"><span>{s.pozNo && <span className="mr-2 text-soluk">{s.pozNo}</span>}{s.tanim || "Adsız kalem"}</span><strong className="whitespace-nowrap font-medium tabular-nums">{miktar(s.net, s.birim)}</strong></li>)}</ul>
         </Kart>
         {kalemler.map((k) => {
