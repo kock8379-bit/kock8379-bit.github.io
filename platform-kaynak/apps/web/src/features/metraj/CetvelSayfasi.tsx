@@ -67,7 +67,7 @@ function Cetvel({ santiyeId }: { santiyeId: string }) {
                 {k.satirlar.map((s) => <li key={s.id} className={`grid grid-cols-4 items-end gap-2 border-b border-cizgi py-3 lg:grid-cols-[minmax(0,1fr)_7rem_repeat(4,6rem)_7rem_2.75rem] ${s.tur === "minha" ? "bg-beton" : ""}`}>
                   <input className="col-span-3 lg:col-span-1" aria-label="Açıklama" placeholder="Açıklama" value={s.aciklama} onChange={(e) => satirDegis(k, s.id, { aciklama: e.target.value })} />
                   <select className="px-1" aria-label="Satır türü" value={s.tur} onChange={(e) => satirDegis(k, s.id, { tur: e.target.value as MetrajSatiri["tur"] })}><option value="ilave">İlave</option><option value="minha">Minha</option></select>
-                  {OLCULER.map(([a, ad]) => <label key={a}><span className="block truncate text-sm text-soluk">{ad}</span><SayiGirdi etiket={ad} deger={s[a]} degis={(v) => satirDegis(k, s.id, { [a]: v })} /></label>)}
+                  {OLCULER.map(([a, ad]) => <label key={a}><span className="block truncate text-sm text-soluk">{ad}</span><SayiGirdi olcu={a !== "adet"} etiket={ad} deger={s[a]} degis={(v) => satirDegis(k, s.id, { [a]: v })} /></label>)}
                   <output className="col-span-3 flex h-11 items-center justify-end font-medium tabular-nums lg:col-span-1">{sayi(satirMiktari(s))}</output>
                   <button className="h-11 text-xl text-soluk" aria-label={`Satırı sil: ${s.aciklama}`} onClick={() => kalemDegis(k.id, { satirlar: k.satirlar.filter((x) => x.id !== s.id) }, true)}>×</button>
                 </li>)}

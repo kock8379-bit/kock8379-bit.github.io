@@ -88,9 +88,9 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
               <option value="mm">Milimetre</option><option value="cm">Santimetre</option><option value="m">Metre</option>
             </select></label>
           <label className="block"><span className="etiket">Duvar / kolon yüksekliği (m)</span>
-            <SayiGirdi id="yukseklik" etiket="Duvar ve kolon yüksekliği, metre" deger={ayar.katYuksekligi} degis={(v) => v !== null && setAyar({ ...ayar, katYuksekligi: v })} /></label>
+            <SayiGirdi olcu id="yukseklik" etiket="Duvar ve kolon yüksekliği, metre" deger={ayar.katYuksekligi} degis={(v) => v !== null && setAyar({ ...ayar, katYuksekligi: v })} /></label>
           <label className="block"><span className="etiket">Bundan küçük boşluğu düşme (m²)</span>
-            <SayiGirdi id="minha" etiket="Minha sınırı, metrekare" deger={ayar.minhaSiniri} degis={(v) => setAyar({ ...ayar, minhaSiniri: v ?? 0 })} /></label>
+            <SayiGirdi olcu id="minha" etiket="Minha sınırı, metrekare" deger={ayar.minhaSiniri} degis={(v) => setAyar({ ...ayar, minhaSiniri: v ?? 0 })} /></label>
           <p className="text-sm sm:col-span-3">
             {acik.tahmin.dosyadaki && acik.tahmin.dosyadaki !== acik.tahmin.oneri && <strong className="font-medium">Dosyada {acik.tahmin.dosyadaki} yazıyor ama çizim {acik.tahmin.oneri} görünüyor. </strong>}
             {acik.tahmin.gerekce} Plan boyu yukarıdaki gibi değilse birimi değiştir.</p>
@@ -119,7 +119,7 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
                     <select className="max-w-64 flex-1" aria-label={`${k.ad} ölçüm yöntemi`} value={k.dahil ? k.yontem : "yok"} onChange={(e) => { const y = e.target.value as Yontem; katmanDegis(k.ad, { yontem: y, dahil: y !== "yok" }); }}>
                       {(Object.keys(YONTEMLER) as Yontem[]).map((y) => <option key={y} value={y}>{YONTEMLER[y].ad}</option>)}
                     </select>
-                    {k.dahil && kalin && <label className="flex items-center gap-2 text-sm">Kalınlık (cm)<span className="w-20"><SayiGirdi etiket={`${k.ad} kalınlığı, santimetre`} deger={k.kalinlik === null ? null : Math.round(k.kalinlik * 1000) / 10} degis={(v) => katmanDegis(k.ad, { kalinlik: v === null ? null : v / 100 })} /></span></label>}
+                    {k.dahil && kalin && <label className="flex items-center gap-2 text-sm">Kalınlık (cm)<span className="w-20"><SayiGirdi olcu etiket={`${k.ad} kalınlığı, santimetre`} deger={k.kalinlik === null ? null : Math.round(k.kalinlik * 1000) / 10} degis={(v) => katmanDegis(k.ad, { kalinlik: v === null ? null : v / 100 })} /></span></label>}
                     {k.dahil && k.yontem.startsWith("duvar") && <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={k.siva} onChange={(e) => katmanDegis(k.ad, { siva: e.target.checked })} />Sıva/boya da çıkar</label>}
                   </div>
                 </li>);
@@ -143,8 +143,8 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
         <ul className="mt-3 grid gap-x-8 border-t border-cizgi sm:grid-cols-2">
           {ayar.bosluklar.map((b) => <li key={b.blok} className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] items-end gap-3 border-b border-cizgi py-3">
             <div><div className="break-words font-medium">{b.blok}</div><label className="flex min-h-8 items-center gap-2 text-sm text-soluk"><input type="checkbox" checked={b.dus} onChange={(e) => boslukDegis(b.blok, { dus: e.target.checked })} />{b.adet} adet, duvardan düş</label></div>
-            <label><span className="etiket">En (m)</span><SayiGirdi etiket={`${b.blok} eni`} deger={b.en} degis={(v) => boslukDegis(b.blok, { en: v })} /></label>
-            <label><span className="etiket">Yük. (m)</span><SayiGirdi etiket={`${b.blok} yüksekliği`} deger={b.yukseklik} degis={(v) => boslukDegis(b.blok, { yukseklik: v })} /></label>
+            <label><span className="etiket">En (m)</span><SayiGirdi olcu etiket={`${b.blok} eni`} deger={b.en} degis={(v) => boslukDegis(b.blok, { en: v })} /></label>
+            <label><span className="etiket">Yük. (m)</span><SayiGirdi olcu etiket={`${b.blok} yüksekliği`} deger={b.yukseklik} degis={(v) => boslukDegis(b.blok, { yukseklik: v })} /></label>
           </li>)}
         </ul></section>}
 

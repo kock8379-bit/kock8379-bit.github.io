@@ -14,6 +14,7 @@
   input, select { @apply h-11 w-full min-w-0 border border-cizgi bg-zemin px-2.5 text-base text-murekkep }
   input[type="checkbox"] { @apply h-5 w-5 flex-none; accent-color: var(--murekkep) }
   input.sayi { @apply text-right tabular-nums }
+  input.sayi[aria-invalid="true"] { border-color: var(--kirmizi); color: var(--kirmizi) }
   button { @apply cursor-pointer } button:disabled { @apply cursor-not-allowed opacity-50 }
 }
 @layer components {

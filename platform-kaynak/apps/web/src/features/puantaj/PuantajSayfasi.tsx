@@ -45,7 +45,7 @@ export function PuantajSayfasi() {
             <li key={p.id} className="grid items-center gap-x-6 gap-y-2 border-b border-cizgi py-3 sm:grid-cols-[minmax(0,1fr)_auto_9rem]">
               <div><div className="font-medium">{p.ad}</div><div className="text-sm text-soluk">{[p.gorev, p.ekip].filter(Boolean).join(", ")}</div></div>
               <div className="flex" role="group" aria-label={`${p.ad} çalışması`}>{GUN.map(([d, a]) => <button key={d} aria-pressed={k?.gun === d} className={`h-12 min-w-20 border border-murekkep not-first:border-l-0 ${k?.gun === d ? (d === 0 ? "bg-murekkep text-zemin" : "bg-sari text-[#141412]") : ""}`} onClick={() => isaretle(p, tarih, k?.gun === d ? null : { gun: d, ...(d === 0 ? { mesai: 0 } : {}) })}>{a}</button>)}</div>
-              <label className="flex items-center gap-2 text-sm">Mesai (saat)<span className="w-16"><SayiGirdi etiket={`${p.ad} mesai saati`} deger={k?.mesai || null} degis={(m) => (m || k) && isaretle(p, tarih, { mesai: Math.min(m ?? 0, 24), ...(k ? {} : { gun: 1 }) })} /></span></label>
+              <label className="flex items-center gap-2 text-sm">Mesai (saat)<span className="w-16"><SayiGirdi olcu etiket={`${p.ad} mesai saati`} deger={k?.mesai || null} degis={(m) => (m || k) && isaretle(p, tarih, { mesai: Math.min(m ?? 0, 24), ...(k ? {} : { gun: 1 }) })} /></span></label>
             </li>); })}</ul></section>}
 
         {g === "ay" && kisiler.length > 0 && <section className="mt-6" aria-label="Aylık puantaj">
@@ -70,8 +70,8 @@ export function PuantajSayfasi() {
             <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={p.aktif} onChange={(o) => duzenle(p.id, { aktif: o.target.checked })} />Çalışıyor</label>
             <SilDugmesi ad="Sil" onay="Puantajıyla sil?" sil={() => degistir((y) => ({ ...y, personel: y.personel.filter((x) => x.id !== p.id), avanslar: y.avanslar.filter((x) => x.personelId !== p.id), puantaj: Object.fromEntries(Object.entries(y.puantaj).filter(([, k]) => k.personelId !== p.id)) }))} /></li>)}</ul>
           <p className="mt-3 text-sm text-soluk">Yevmiye değişikliği yalnızca bundan sonra işaretlenen günlere uygulanır.</p>
-          <div className="mt-8 grid max-w-xl grid-cols-2 gap-4"><Alan ad="Günlük çalışma (saat)"><SayiGirdi id="gs" etiket="Günlük çalışma saati" deger={v.mesai.gunlukSaat} degis={(s) => s && degistir((y) => ({ ...y, mesai: { ...y.mesai, gunlukSaat: s } }))} /></Alan>
-            <Alan ad="Mesai katsayısı"><SayiGirdi id="mk" etiket="Mesai katsayısı" deger={v.mesai.katsayi} degis={(s) => s && degistir((y) => ({ ...y, mesai: { ...y.mesai, katsayi: s } }))} /></Alan></div></section>}
+          <div className="mt-8 grid max-w-xl grid-cols-2 gap-4"><Alan ad="Günlük çalışma (saat)"><SayiGirdi olcu id="gs" etiket="Günlük çalışma saati" deger={v.mesai.gunlukSaat} degis={(s) => s && degistir((y) => ({ ...y, mesai: { ...y.mesai, gunlukSaat: s } }))} /></Alan>
+            <Alan ad="Mesai katsayısı"><SayiGirdi olcu id="mk" etiket="Mesai katsayısı" deger={v.mesai.katsayi} degis={(s) => s && degistir((y) => ({ ...y, mesai: { ...y.mesai, katsayi: s } }))} /></Alan></div></section>}
       </div>);
   }}</SantiyeGerek>;
 }
