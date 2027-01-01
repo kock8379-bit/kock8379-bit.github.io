@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bagliHareketler, cariBakiye, cezaHakedisi, hakedisHesapla, hesapBakiye, stokOzeti, talepDurumu, teslimAlinan, type KasaHareketi, type StokHareketi, type Talep } from "@santiye/core";
+import { bagliHareketler, cariBakiye, cezaHakedisi, hakedisHesapla, hesapBakiye, kalemToplami, stokOzeti, talepDurumu, teslimAlinan, type KasaHareketi, type StokHareketi, type Talep } from "@santiye/core";
 import { bosVeri, ornekVeri, santiyeSil, veriCoz } from "@santiye/data";
 
 const st = (tur: "giris" | "cikis", miktar: number, talepId?: string): StokHareketi => ({ id: `${Math.random()}`, malzemeId: "m", tarih: "2027-01-01", tur, miktar, irsaliyeNo: "", aciklama: "", talepId });
@@ -26,8 +26,9 @@ test("cari ve kasa: fatura kasayı, gider cariyi oynatmaz", () => {
 
 test("ödenen hakediş ve avans kasaya yansır, taslak yansımaz", () => {
   const v = ornekVeri("2027-01-20"), l = bagliHareketler("ornek", v.avanslar.map((a) => ({ ...a, ad: "x" })), v.sozlesmeler, v.hakedisler, v.kalemler);
-  const h1 = v.hakedisler[0]!, net = hakedisHesapla(h1, v.sozlesmeler[0]!, v.kalemler).net;
-  expect(l.filter((x) => x.kaynak === "hakedis").map((x) => [x.tur, x.tutar])).toEqual([["tahsilat", net]]);
+  const beklenen = v.hakedisler.filter((h) => h.durum === "odendi").map((h) => { const s = v.sozlesmeler.find((x) => x.id === h.sozlesmeId)!; return [s.tur === "isveren" ? "tahsilat" : "odeme", hakedisHesapla(h, s, v.kalemler).net]; });
+  expect(beklenen.length).toBeGreaterThan(1); expect(beklenen.length).toBeLessThan(v.hakedisler.length);
+  expect(l.filter((x) => x.kaynak === "hakedis").map((x) => [x.tur, x.tutar])).toEqual(beklenen);
   expect(l.find((x) => x.kaynak === "puantaj")!.tutar).toBe(v.avanslar[0]!.tutar);
 });
 
@@ -47,3 +48,14 @@ test("eski kayıt yeni modüllerle açılır; şantiye silinince hiçbir şey ka
 });
 
 test("örnek depoda eksi stok yok", () => { const v = ornekVeri("2027-01-20"); expect(v.malzemeler.length).toBeGreaterThan(0); for (const m of v.malzemeler) expect(stokOzeti(m.id, v.stok).kalan).toBeGreaterThanOrEqual(0); });
+
+test("örnek şantiye kendi içinde tutarlı", () => {
+  const v = ornekVeri("2027-01-20"), top = (ad: string) => v.kalemler.filter((k) => k.id.includes(ad)).reduce((a, k) => a + kalemToplami(k.satirlar).net, 0);
+  // Keşif dosyasının kendi genel toplamları.
+  expect(top("/beton")).toBeCloseTo(3448.67, 2); expect(top("/kalip")).toBeCloseTo(12159.86, 2); expect(top("/duvar")).toBeCloseTo(4761.08, 2);
+  const satir = v.kalemler.flatMap((k) => k.satirlar); expect(new Set(satir.map((s) => s.id)).size).toBe(satir.length);
+  for (const s of satir) expect(s.aciklama.includes("(tahmini)")).toBe(s.kaynak === "elle");
+  for (const s of v.sozlesmeler) for (const id of Object.keys(s.fiyatlar)) expect(v.kalemler.some((k) => k.id === id)).toBe(true);
+  for (const h of v.hakedisler) { const s = v.sozlesmeler.find((x) => x.id === h.sozlesmeId)!, o = v.hakedisler.find((x) => x.sozlesmeId === s.id && x.no === h.no - 1), y = hakedisHesapla(h, s, v.kalemler, o); expect(y.uyarilar).toEqual([]); expect(y.bu).toBeGreaterThan(0); for (const id of Object.keys(h.ilerleme)) expect(id in s.fiyatlar).toBe(true); }
+  const bag = bagliHareketler("ornek", [], v.sozlesmeler, v.hakedisler, v.kalemler); expect(hesapBakiye("banka", [...v.kasa, ...bag] as KasaHareketi[])).toBeGreaterThan(0);
+});
