@@ -3,18 +3,27 @@ import { hakedisHesapla, kalemToplami, puantajOzeti, yerelTarih } from "@santiye
 import { ornekVeri } from "@santiye/data";
 import { miktar, para, sayi } from "../../components/bicim.ts";
 import { Bag } from "../../components/Kabuk.tsx";
+import { Kart, KpiIzgara, KpiKarti } from "../../components/Kart.tsx";
 import { useVeri } from "../../components/useVeri.ts";
 
 export function PanelSayfasi() {
   const d = useVeri();
   if (!d) return <div className="min-h-96" />;
   if (!d.santiye) return (
-    <div className="bg-sari text-[#141412]"><div className="kap grid min-h-[60vh] content-center gap-6 py-12">
-      <h1 className="max-w-[16ch] sm:text-5xl">Çizimden hakedişe tek yerde</h1>
-      <p className="max-w-[56ch] text-lg">DWG'den metraj çıkar, puantajı tut, hakedişi hazırla. Başlamak için şantiyeni ekle veya örnek şantiyeyi incele.</p>
-      <div className="flex flex-wrap gap-3"><Bag b="santiyeler" className="dugme border-[#141412] bg-[#141412] text-white">Şantiye ekle</Bag>
-        <button className="dugme border-[#141412]" onClick={() => d.degistir(() => ornekVeri())}>Örnek şantiyeyi aç</button></div>
-    </div></div>);
+    <div className="kap grid grid-cols-[minmax(0,1fr)] gap-4 py-6 sm:gap-5 sm:py-8">
+      <section className="hero grid content-center gap-5 px-5 py-12 sm:px-10 sm:py-20">
+        <h1 className="max-w-[16ch] font-bold sm:text-5xl">Çizimden hakedişe tek yerde</h1>
+        <p className="max-w-[56ch] text-lg">DWG'den metraj çıkar, puantajı tut, hakedişi hazırla. Başlamak için şantiyeni ekle veya örnek şantiyeyi incele.</p>
+        <div className="mt-2 flex flex-wrap gap-3"><Bag b="santiyeler" className="dugme dugme-ana">Şantiye ekle</Bag>
+          <button className="dugme" onClick={() => d.degistir(() => ornekVeri())}>Örnek şantiyeyi aç</button></div>
+      </section>
+      <KpiIzgara>
+        <KpiKarti b="santiyeler" ad="Şantiye" deger={null} not="Henüz şantiye yok" />
+        <KpiKarti b="metraj" ad="Metraj kalemi" deger={null} not="Henüz metraj yok" />
+        <KpiKarti b="hakedis" ad="Taslak hakediş" deger={null} not="Henüz hakediş yok" />
+        <KpiKarti b="puantaj" ad="Bu ay işçilik" deger={null} not="Henüz puantaj yok" />
+      </KpiIzgara>
+    </div>);
 
   const { v, santiye } = d, sz = v.sozlesmeler.filter((s) => s.santiyeId === santiye.id);
   const son = sz.map((s) => {
@@ -38,27 +47,36 @@ export function PanelSayfasi() {
   ];
   const oran = bedel ? (100 * yapilan) / bedel : 0;
 
+  const buAy = kayit.filter((k) => k.tarih.startsWith(ay)), hepsi = son.flatMap((x) => x.hepsi), taslak = hepsi.filter((h) => h.durum === "taslak").length;
+
   return (
-    <>
-      <section className="bg-beton"><div className="kap py-8">
-        <h1>{santiye.ad}</h1>
+    <div className="kap grid grid-cols-[minmax(0,1fr)] gap-4 py-6 sm:gap-5 sm:py-8">
+      <Kart as="section" serit="sari" aria-labelledby="ozet">
+        <h1 id="ozet">{santiye.ad}</h1>
         <p className="mt-1 text-soluk">{[santiye.isveren, santiye.il].filter(Boolean).join(", ")}{santiye.ornek && ". Buradaki veriler örnektir, fiyatlar gerçek değildir."}</p>
-        <div className="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-          <div><div className="text-sm text-soluk">Yapılan iş, KDV hariç</div><div className="text-4xl font-medium sm:text-5xl">{sayi(yapilan, 0)} TL</div>
-            <div className="mt-3 h-3 bg-zemin" role="img" aria-label={`Sözleşme bedelinin yüzde ${sayi(oran, 1)} kadarı yapıldı`}><div className="h-full bg-murekkep" style={{ width: `${Math.min(100, oran)}%` }} /></div>
-            <div className="mt-1 text-sm">{bedel ? `Metraja göre ${sayi(bedel, 0)} TL işin %${sayi(oran, 1)} kadarı` : "İşveren sözleşmesi eklenince ilerleme burada görünür."}</div></div>
-          <div><div className="text-sm text-soluk">İşverenden beklenen</div><div className="text-2xl font-medium">{sayi(bekleyen("isveren"), 0)} TL</div><div className="mt-1 text-sm text-soluk">Taşerona ödenecek: {sayi(bekleyen("taseron"), 0)} TL. Onaylı, ödenmemiş hakedişler.</div></div>
-          <div><div className="text-sm text-soluk">Bu ay işçilik</div><div className="text-2xl font-medium">{sayi(isc.brut, 0)} TL</div><div className="mt-1 text-sm text-soluk">{sayi(isc.gun, 1)} yevmiye. Bugün sahada {sahada} kişi.</div></div>
-        </div></div></section>
-      <div className="kap grid gap-10 py-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section aria-labelledby="ilerleme"><h2 id="ilerleme">İmalat ilerlemesi</h2>
-          {satirlar.length ? <ul className="mt-3 grid gap-4">{satirlar.map((x) => { const y = (100 * x.miktar) / x.metraj; return (
-            <li key={x.kalemId} title={`${x.tanim}: ${sayi(x.miktar)} / ${sayi(x.metraj)} ${x.birim}`}><div className="flex justify-between gap-4"><span>{x.tanim}</span><span className="whitespace-nowrap tabular-nums">%{sayi(y, 0)}</span></div>
-              <div className="mt-1 h-2.5 bg-beton"><div className="h-full rounded-r bg-murekkep" style={{ width: `${Math.min(100, y)}%` }} /></div>
-              <div className="mt-0.5 text-sm text-soluk tabular-nums">{sayi(x.miktar, x.birim === "adet" ? 0 : 2)} / {miktar(x.metraj, x.birim)}</div></li>); })}</ul> : <p className="mt-3 text-soluk">İşveren hakedişi hazırlandığında her imalatın ilerlemesi burada görünür.</p>}</section>
-        <section aria-labelledby="isler"><h2 id="isler">Yapılacaklar</h2>
-          <ul className="mt-3 border-t border-cizgi">{isler.length ? isler.map(([b, m], i) => <li key={i} className="border-b border-cizgi"><Bag b={b} className="flex min-h-14 items-center justify-between gap-4 py-2"><span>{m}</span><span aria-hidden="true">→</span></Bag></li>) : <li className="py-4 text-soluk">Bekleyen iş yok.</li>}</ul></section>
+        <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div><div className="etiket">Yapılan iş, KDV hariç</div><div className="text-3xl font-medium tabular-nums sm:text-5xl">{isv.length ? `${sayi(yapilan, 0)} TL` : "–"}</div>
+            {bedel > 0 && <div className="mt-3 h-3 overflow-hidden rounded-full bg-beton" role="img" aria-label={`Sözleşme bedelinin yüzde ${sayi(oran, 1)} kadarı yapıldı`}><div className="h-full bg-murekkep" style={{ width: `${Math.min(100, oran)}%` }} /></div>}
+            <div className="mt-2 text-sm text-soluk">{bedel ? `Metraja göre ${sayi(bedel, 0)} TL işin %${sayi(oran, 1)} kadarı` : "İşveren sözleşmesi eklenince ilerleme burada görünür."}</div></div>
+          <dl className="grid grid-cols-2 content-start gap-4 border-t border-cizgi pt-5 md:grid-cols-1 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+            {([["İşverenden beklenen", "isveren"], ["Taşerona ödenecek", "taseron"]] as const).map(([a, tur]) => <div key={tur}><dt className="etiket">{a}</dt><dd className="text-xl font-medium tabular-nums sm:text-2xl">{sz.some((x) => x.tur === tur) ? `${sayi(bekleyen(tur), 0)} TL` : "–"}</dd></div>)}
+            <p className="col-span-full text-sm text-soluk">Onaylı, ödenmemiş hakedişler.</p></dl>
+        </div></Kart>
+      <KpiIzgara>
+        <KpiKarti b="santiyeler" ad="Şantiye" deger={`${v.santiyeler.length}`} not="Kayıtlı şantiye" />
+        <KpiKarti b="metraj" ad="Metraj kalemi" deger={kalem.length ? `${kalem.length}` : null} not={kalem.length ? "Bu şantiyede" : "Henüz metraj yok"} />
+        <KpiKarti b="hakedis" ad="Taslak hakediş" deger={hepsi.length ? `${taslak}` : null} not={hepsi.length ? "Onay bekliyor" : "Henüz hakediş yok"} />
+        <KpiKarti b="puantaj" ad="Bu ay işçilik" deger={buAy.length ? `${sayi(isc.brut, 0)} TL` : null} not={buAy.length ? `${sayi(isc.gun, 1)} yevmiye. Bugün sahada ${sahada} kişi.` : "Bu ay puantaj yok"} />
+      </KpiIzgara>
+      <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Kart as="section" aria-labelledby="ilerleme"><h2 id="ilerleme">İmalat ilerlemesi</h2>
+          {satirlar.length ? <ul className="mt-4 grid gap-4">{satirlar.map((x) => { const y = (100 * x.miktar) / x.metraj; return (
+            <li key={x.kalemId} title={`${x.tanim}: ${sayi(x.miktar)} / ${sayi(x.metraj)} ${x.birim}`}><div className="flex justify-between gap-4"><span>{x.tanim}</span><span className="font-medium whitespace-nowrap tabular-nums">%{sayi(y, 0)}</span></div>
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-beton"><div className="h-full bg-murekkep" style={{ width: `${Math.min(100, y)}%` }} /></div>
+              <div className="mt-1 text-sm text-soluk tabular-nums">{sayi(x.miktar, x.birim === "adet" ? 0 : 2)} / {miktar(x.metraj, x.birim)}</div></li>); })}</ul> : <p className="mt-3 text-soluk">İşveren hakedişi hazırlandığında her imalatın ilerlemesi burada görünür.</p>}</Kart>
+        <Kart as="section" aria-labelledby="isler"><h2 id="isler">Yapılacaklar</h2>
+          <ul className="mt-2">{isler.length ? isler.map(([b, m], i) => <li key={i} className="border-b border-cizgi last:border-0"><Bag b={b} className="flex min-h-14 items-center justify-between gap-4 py-2"><span>{m}</span><span aria-hidden="true">→</span></Bag></li>) : <li className="py-3 text-soluk">Bekleyen iş yok.</li>}</ul></Kart>
       </div>
-    </>
+    </div>
   );
 }

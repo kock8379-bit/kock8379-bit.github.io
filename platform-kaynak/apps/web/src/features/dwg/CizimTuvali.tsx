@@ -24,17 +24,18 @@ export function CizimTuvali({ nesneler, dahil, secili, sec, gizli }: { nesneler:
     if (t.width !== W * o || t.height !== H * o) { t.width = W * o; t.height = H * o; }
     const c = t.getContext("2d")!;
     c.setTransform(o, 0, 0, o, 0, 0);
-    c.fillStyle = "#1a1a19"; c.fillRect(0, 0, W, H);
+    const stil = getComputedStyle(document.documentElement), renkAl = (ad: string) => stil.getPropertyValue(ad).trim();
+    c.fillStyle = renkAl("--cizim-zemin"); c.fillRect(0, 0, W, H);
     const X = (x: number) => x * g.z + g.x, Y = (y: number) => g.y - y * g.z;
     const yol = (p: Nesne["noktalar"], kapali: boolean) => { p.forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)))); if (kapali) c.closePath(); };
     const sinif = (n: Nesne) => (n.katman === secili ? 2 : dahil.has(n.katman) ? 1 : 0);
     const gorunur = nesneler.filter((n) => !gizli.has(n.katman) && X(n.kutu[2]) >= 0 && X(n.kutu[0]) <= W && Y(n.kutu[1]) >= 0 && Y(n.kutu[3]) <= H);
     for (const s of [0, 1, 2]) {
-      const renk = ["#66665f", "#e9e8e1", "#ffe600"][s]!;
+      const renk = renkAl(["--cizim-soluk", "--cizim-cizgi", "--sari"][s]!);
       const grup = gorunur.filter((n) => sinif(n) === s);
-      c.fillStyle = s === 2 ? "#ffe60040" : "#ffffff12";
+      c.fillStyle = renk; c.globalAlpha = s === 2 ? .25 : .08;
       for (const n of grup) if (n.tur === "tarama") { c.beginPath(); n.halkalar!.forEach((h) => yol(h, true)); c.fill("evenodd"); }
-      c.strokeStyle = renk; c.lineWidth = s === 2 ? 2.2 : 1;
+      c.globalAlpha = 1; c.strokeStyle = renk; c.lineWidth = s === 2 ? 2.2 : 1;
       c.beginPath();
       for (const n of grup) if (n.tur === "yol") yol(n.noktalar, n.kapali);
       c.stroke();
@@ -102,11 +103,11 @@ export function CizimTuvali({ nesneler, dahil, secili, sec, gizli }: { nesneler:
 
   return (
     <div className="relative">
-      <canvas ref={tuval} className="block h-[52vh] min-h-72 w-full touch-none lg:h-[600px]" aria-label="Çizim önizlemesi. Bir çizgiye dokununca katmanı seçilir." role="img" />
-      <div className="absolute right-2 bottom-2 flex gap-1 text-[#141412]">
-        <button className="h-11 w-11 bg-[#f3f2ec] text-xl" aria-label="Uzaklaştır" onClick={() => buyut(1 / 1.4)}>−</button>
-        <button className="h-11 w-11 bg-[#f3f2ec] text-xl" aria-label="Yakınlaştır" onClick={() => buyut(1.4)}>+</button>
-        <button className="h-11 bg-[#f3f2ec] px-3" onClick={sigdir}>Sığdır</button>
+      <canvas ref={tuval} className="block rounded-kart h-[52vh] min-h-72 w-full touch-none lg:h-[600px]" aria-label="Çizim önizlemesi. Bir çizgiye dokununca katmanı seçilir." role="img" />
+      <div className="absolute right-2 bottom-2 flex gap-1 text-sari-ustu">
+        <button className="h-11 w-11 rounded-dugme bg-cizim-dugme text-xl" aria-label="Uzaklaştır" onClick={() => buyut(1 / 1.4)}>−</button>
+        <button className="h-11 w-11 rounded-dugme bg-cizim-dugme text-xl" aria-label="Yakınlaştır" onClick={() => buyut(1.4)}>+</button>
+        <button className="h-11 rounded-dugme bg-cizim-dugme px-3" onClick={sigdir}>Sığdır</button>
       </div>
     </div>
   );

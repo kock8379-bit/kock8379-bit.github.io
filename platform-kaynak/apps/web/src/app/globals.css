@@ -1,26 +1,69 @@
 @import "tailwindcss";
 @source "../";
 
-:root { color-scheme: light dark; --zemin: light-dark(#ffffff, #1a1a19); --murekkep: light-dark(#141412, #f3f2ec); --soluk: light-dark(#5d5d57, #a9a89f);
-  --beton: light-dark(#ecece8, #282826); --cizgi: light-dark(#cfcfc9, #45453f); --kirmizi: light-dark(#b3261e, #ff9c92); }
+/* Bütün renkler burada. İlk değer açık, ikincisi koyu temadır. */
+:root { color-scheme: light dark;
+  --zemin: light-dark(#f6f5f0, #161615); --yuzey: light-dark(#ffffff, #21211f); --beton: light-dark(#efede5, #2d2c29);
+  --cizgi: light-dark(#e5e2d9, #3a3934); --cizgi-koyu: light-dark(#d4cfc0, #57554c); --girdi: light-dark(#8f8b7e, #78756a);
+  --murekkep: light-dark(#1c1c1a, #f3f2ec); --soluk: light-dark(#5e5d57, #b0aea4); --kirmizi: light-dark(#b3261e, #ff9c92);
+  --sari: #e5c428; --sari-basili: #d3b31c; --sari-ustu: #1c1c1a; --sari-yumusak: light-dark(#fdf9e7, #302c1a); --sari-izgara: rgb(28 28 26 / .07);
+  --golge: 0 1px 3px light-dark(rgb(20 20 18 / .04), rgb(0 0 0 / .3));
+  /* Çizim alanı iki temada da koyudur; tuval bu değerleri okur, light-dark() kullanma. */
+  --cizim-zemin: #1a1a19; --cizim-soluk: #66665f; --cizim-cizgi: #e9e8e1; --cizim-dugme: #f3f2ec; }
 :root[data-theme="light"] { color-scheme: light } :root[data-theme="dark"] { color-scheme: dark }
-@theme inline { --color-zemin: var(--zemin); --color-murekkep: var(--murekkep); --color-soluk: var(--soluk); --color-beton: var(--beton);
-  --color-cizgi: var(--cizgi); --color-kirmizi: var(--kirmizi); --color-sari: #ffe600; --font-sans: "Hanken Grotesk", system-ui, sans-serif; }
+@theme inline { --color-zemin: var(--zemin); --color-yuzey: var(--yuzey); --color-beton: var(--beton); --color-cizgi: var(--cizgi); --color-cizgi-koyu: var(--cizgi-koyu); --color-girdi: var(--girdi);
+  --color-murekkep: var(--murekkep); --color-soluk: var(--soluk); --color-kirmizi: var(--kirmizi);
+  --color-sari: var(--sari); --color-sari-ustu: var(--sari-ustu); --color-sari-yumusak: var(--sari-yumusak); --color-cizim-dugme: var(--cizim-dugme);
+  --radius-kart: 12px; --radius-dugme: 8px; --font-sans: "Hanken Grotesk", system-ui, sans-serif; }
 
 @layer base {
   body { @apply m-0 bg-zemin text-murekkep font-sans text-base antialiased; overflow-x: clip }
   h1 { @apply text-3xl font-medium leading-tight sm:text-4xl } h2 { @apply text-xl font-medium }
   :focus-visible { outline: 3px solid var(--murekkep); outline-offset: 2px }
-  input, select { @apply h-11 w-full min-w-0 border border-cizgi bg-zemin px-2.5 text-base text-murekkep }
+  input, select, textarea { @apply h-11 w-full min-w-0 rounded-dugme border border-girdi bg-yuzey px-2.5 text-base text-murekkep }
+  textarea { @apply h-auto py-2.5 }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--murekkep); outline: 3px solid var(--sari); outline-offset: 0 }
   input[type="checkbox"] { @apply h-5 w-5 flex-none; accent-color: var(--murekkep) }
+  input[type="checkbox"]:focus-visible { outline-color: var(--murekkep); outline-offset: 2px }
   input.sayi { @apply text-right tabular-nums }
   input.sayi[aria-invalid="true"] { border-color: var(--kirmizi); color: var(--kirmizi) }
   button { @apply cursor-pointer } button:disabled { @apply cursor-not-allowed opacity-50 }
 }
 @layer components {
-  .dugme-ana { @apply border-sari bg-sari text-[#141412] }
   .kap { @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 }
-  .etiket { @apply mb-1 block text-sm text-soluk }
+  .etiket { @apply mb-1.5 block text-[13px] leading-tight font-bold text-soluk }
+  .dugme { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-dugme border border-girdi bg-yuzey px-4 font-medium text-murekkep; transition: background-color 150ms ease, border-color 150ms ease }
+  .dugme-ana { @apply border-sari bg-sari text-sari-ustu }
+  .baglanti { @apply inline-flex min-h-11 items-center underline underline-offset-4 }
+
+  .kart { @apply relative rounded-kart border border-cizgi bg-yuzey p-5 sm:p-6; --serit: transparent; box-shadow: inset 4px 0 0 var(--serit), var(--golge) }
+  .kart-sari { --serit: var(--sari) } .kart-koyu { --serit: var(--murekkep) } .kart-soluk { --serit: var(--cizgi-koyu) } .kart-hata { --serit: var(--kirmizi) }
+  .kart-tikla { transition: transform 150ms ease, border-color 150ms ease }
+  /* Kartın her yerini tek düğmeye bağlar; karttaki menü bunun üstünde, ayrı durur. */
+  .kart-ac::after { content: ""; position: absolute; inset: 0; border-radius: 12px }
+  .kart-ac:focus-visible { outline: none } .kart-ac:focus-visible::after { outline: 3px solid var(--murekkep); outline-offset: 2px }
+  .kart-bos { @apply border-dashed border-girdi; box-shadow: none }
+  .kart-birak { @apply border-2 border-dashed border-girdi; box-shadow: none; transition: background-color 150ms ease, border-color 150ms ease }
+  .kart-birak[data-uzerinde] { border-color: var(--sari); background: var(--sari-yumusak) }
+
+  .hero { @apply rounded-kart bg-sari text-sari-ustu; --murekkep: var(--sari-ustu);
+    background-image: linear-gradient(var(--sari-izgara) 1px, transparent 1px), linear-gradient(90deg, var(--sari-izgara) 1px, transparent 1px), linear-gradient(var(--sari-izgara) 1px, transparent 1px), linear-gradient(90deg, var(--sari-izgara) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px }
+  .hero .dugme { border-color: var(--sari-ustu); background: transparent; color: var(--sari-ustu) }
+  .hero .dugme-ana { background: var(--sari-ustu); color: #fff }
+
+  .rozet { @apply inline-flex items-center rounded-full border border-cizgi-koyu px-2.5 py-0.5 text-[13px] leading-snug font-medium whitespace-nowrap }
+  .rozet-sari { @apply border-sari bg-sari text-sari-ustu } .rozet-koyu { @apply border-murekkep bg-murekkep text-yuzey }
 }
-@utility dugme { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; border: 1px solid var(--murekkep); padding-inline: 1rem; font-weight: 500 }
+@media (hover: hover) and (pointer: fine) {
+  .dugme:not(:disabled):hover { border-color: var(--murekkep) } .dugme-ana:not(:disabled):hover { border-color: var(--sari-basili); background: var(--sari-basili) }
+  .hero .dugme:hover { background: rgb(28 28 26 / .08) } .hero .dugme-ana:hover { background: #000 }
+  .kart-tikla:hover { border-color: var(--cizgi-koyu) }
+  @media (prefers-reduced-motion: no-preference) { .kart-tikla:hover { transform: translateY(-2px) } }
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+@media print {
+  :root:root { color-scheme: light }
+  * { background: none !important; box-shadow: none !important }
+  .kart { border: 0; padding: 0 } .rozet { color: var(--murekkep) }
+}

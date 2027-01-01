@@ -6,7 +6,9 @@ import {
 import { cizimdenAktar } from "@santiye/data";
 import { useMemo, useRef, useState } from "react";
 import { miktar, sayi } from "../../components/bicim.ts";
+import { Ikon } from "../../components/Ikon.tsx";
 import { Bag, useOrtam } from "../../components/Kabuk.tsx";
+import { BilgiNotu, Kart } from "../../components/Kart.tsx";
 import { useVeri } from "../../components/useVeri.ts";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { CizimTuvali } from "./CizimTuvali.tsx";
@@ -21,7 +23,7 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
   const [durum, setDurum] = useState<"bos" | "okunuyor">("bos");
   const [hata, setHata] = useState<string | null>(null);
   const [secili, setSecili] = useState<string | null>(null);
-  const [hepsi, setHepsi] = useState(false);
+  const [hepsi, setHepsi] = useState(false), [uzerinde, setUzerinde] = useState(false);
   const girdi = useRef<HTMLInputElement>(null);
 
   const ac = async (al: () => Promise<File> | File) => {
@@ -45,21 +47,23 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
     <input ref={girdi} id="dosya" type="file" accept=".dwg,.dxf" className="sr-only" tabIndex={-1} aria-hidden="true"
       onChange={(o) => { const d = o.target.files?.[0]; o.target.value = ""; if (d) void ac(() => d); }} />
   );
-  const hataKutusu = hata && <p role="alert" className="mt-4 border-2 border-kirmizi p-3 text-kirmizi">{hata}</p>;
+  const hataKutusu = hata && <BilgiNotu hata role="alert" className="mt-4">{hata}</BilgiNotu>;
 
   if (!acik || !ayar || !sonuc) return (
-    <div className="kap py-8 sm:py-12">
+    <div className="kap py-8">
       <h1>DWG'den metraj</h1>
       <p className="mt-3 max-w-[60ch] text-soluk">Çizimi yükle. Katmanlar okunur, alan, uzunluk ve adetler hesaplanır. Sen kontrol edip metraj cetveline aktarırsın.</p>
-      <div className="mt-8 grid min-h-72 place-content-center justify-items-center gap-4 bg-beton p-6 text-center"
-        onDragOver={(o) => o.preventDefault()} onDrop={(o) => { o.preventDefault(); const d = o.dataTransfer.files[0]; if (d) void ac(() => d); }}>
+      <Kart className="kart-birak mt-6 grid min-h-80 place-content-center justify-items-center gap-5 text-center" data-uzerinde={uzerinde || undefined}
+        onDragOver={(o) => { o.preventDefault(); setUzerinde(true); }} onDragLeave={(o) => { if (!o.currentTarget.contains(o.relatedTarget as Node | null)) setUzerinde(false); }}
+        onDrop={(o) => { o.preventDefault(); setUzerinde(false); const d = o.dataTransfer.files[0]; if (d) void ac(() => d); }}>
         {durum === "okunuyor" ? <p role="status" className="text-lg">Çizim okunuyor…</p> : <>
-          <p className="text-lg">DWG veya DXF dosyasını buraya bırak</p>
+          <span className="text-soluk"><Ikon ad="cizim" boy={56} kalin={1} /></span>
+          <p className="text-xl font-medium">{uzerinde ? "Bırak, çizim açılsın" : "DWG veya DXF dosyasını buraya bırak"}</p>
           <div className="flex flex-wrap justify-center gap-3">
             <button className="dugme dugme-ana" onClick={() => girdi.current?.click()}>Dosya seç</button>
             {ornek && <button className="dugme" onClick={() => void ac(ornek)}>Örnek planı aç</button>}
           </div></>}
-      </div>
+      </Kart>
       {yukle}{hataKutusu}{not && <p className="mt-4 max-w-[70ch] text-sm text-soluk">{not}</p>}
     </div>
   );
@@ -81,8 +85,8 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
       </div>
       {hata && <div className="kap pb-4">{hataKutusu}</div>}
 
-      <section className="bg-beton" aria-label="Ölçek ve yükseklik">
-        <div className="kap grid gap-x-6 gap-y-4 py-5 sm:grid-cols-3">
+      <div className="kap"><Kart as="section" aria-label="Ölçek ve yükseklik">
+        <div className="grid items-end gap-x-6 gap-y-4 sm:grid-cols-3">
           <label className="block"><span className="etiket">Çizim birimi</span>
             <select id="birim" value={birim} onChange={(o) => setAyar({ ...ayar, olcek: METRE[o.target.value as BirimAdi] })}>
               <option value="mm">Milimetre</option><option value="cm">Santimetre</option><option value="m">Metre</option>
@@ -95,23 +99,23 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
             {acik.tahmin.dosyadaki && acik.tahmin.dosyadaki !== acik.tahmin.oneri && <strong className="font-medium">Dosyada {acik.tahmin.dosyadaki} yazıyor ama çizim {acik.tahmin.oneri} görünüyor. </strong>}
             {acik.tahmin.gerekce} Plan boyu yukarıdaki gibi değilse birimi değiştir.</p>
         </div>
-      </section>
+      </Kart></div>
 
-      <div className="kap grid gap-6 py-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="kap grid items-start gap-4 py-4 sm:gap-5 sm:py-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div>
           <CizimTuvali nesneler={acik.nesneler} dahil={dahil} gizli={gizli} secili={secili} sec={setSecili} />
           <p className="mt-2 text-sm text-soluk">{secili ? <>Seçili katman: <strong className="font-medium text-murekkep">{secili}</strong></> : "Bir çizgiye dokun, katmanı sarı görünsün. Soluk çizgiler metraja girmez."}</p>
         </div>
-        <section aria-labelledby="katman-baslik">
+        <Kart as="section" aria-labelledby="katman-baslik">
           <div className="flex items-center justify-between gap-3"><h2 id="katman-baslik">Katmanlar</h2>
-            <button className="min-h-11 underline underline-offset-4" onClick={() => setHepsi(!hepsi)}>{hepsi ? "Yalnız metraja girenler" : `Hepsini göster (${ayar.katmanlar.length})`}</button></div>
-          <ul className="mt-2 border-t border-cizgi lg:max-h-[556px] lg:overflow-y-auto">
+            <button className="baglanti" onClick={() => setHepsi(!hepsi)}>{hepsi ? "Yalnız metraja girenler" : `Hepsini göster (${ayar.katmanlar.length})`}</button></div>
+          <ul className="mt-2 border-t border-cizgi lg:max-h-[470px] lg:overflow-y-auto">
             {gorunen.map((k) => {
               const o = sonuc.olcumler[k.ad], kalin = k.yontem === "hacim" || k.yontem === "duvarTek";
               return (
                 <li key={k.ad} className={`border-b border-cizgi py-3 ${k.ad === secili ? "bg-beton" : ""}`}>
-                  <div className="flex items-center gap-3">
-                    <input type="checkbox" checked={k.dahil && k.yontem !== "yok"} aria-label={`${k.ad} metraja girsin`} onChange={(e) => katmanDegis(k.ad, { dahil: e.target.checked, ...(e.target.checked && k.yontem === "yok" ? { yontem: "uzunluk" as Yontem } : {}) })} />
+                  <div className="flex items-center gap-1">
+                    <label className="-my-1 -ml-3 grid h-11 w-11 flex-none cursor-pointer place-items-center"><input type="checkbox" checked={k.dahil && k.yontem !== "yok"} aria-label={`${k.ad} metraja girsin`} onChange={(e) => katmanDegis(k.ad, { dahil: e.target.checked, ...(e.target.checked && k.yontem === "yok" ? { yontem: "uzunluk" as Yontem } : {}) })} /></label>
                     <button className="min-h-11 flex-1 break-words text-left font-medium" aria-pressed={k.ad === secili} onClick={() => setSecili(k.ad === secili ? null : k.ad)}>{k.ad}{k.kapali && <span className="font-normal text-soluk"> (kapalı)</span>}</button>
                     <span className="whitespace-nowrap tabular-nums">{k.dahil && o ? miktar(o.deger, o.birim) : ""}</span>
                   </div>
@@ -126,30 +130,30 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
             })}
           </ul>
           <label className="mt-3 flex min-h-11 items-center gap-3"><input id="blokici" type="checkbox" checked={ayar.blokIciOlc} onChange={(e) => setAyar({ ...ayar, blokIciOlc: e.target.checked })} />Blok içini de ölç (plan blok veya xref ise)</label>
-        </section>
+        </Kart>
       </div>
 
-      {sonuc.uyarilar.length > 0 && <section className="kap pb-8" aria-labelledby="uyari-baslik">
+      {sonuc.uyarilar.length > 0 && <div className="kap pb-4 sm:pb-5"><Kart as="section" className="pb-2 sm:pb-3" aria-labelledby="uyari-baslik">
         <h2 id="uyari-baslik">Kontrol edilecekler</h2>
-        <ul className="mt-3 grid gap-2">
-          {sonuc.uyarilar.map((u, i) => <li key={i} className="flex flex-wrap gap-x-2 border-b border-cizgi pb-2">
+        <ul className="mt-2">
+          {sonuc.uyarilar.map((u, i) => <li key={i} className="flex min-h-11 flex-wrap items-center gap-x-2 border-b border-cizgi py-1 last:border-0">
             <strong className={`font-medium ${u.seviye === "hata" ? "text-kirmizi" : u.seviye === "bilgi" ? "text-soluk" : ""}`}>{{ hata: "Eksik", dikkat: "Dikkat", bilgi: "Bilgi" }[u.seviye]}</strong>
-            {u.katman && <button className="underline underline-offset-4" onClick={() => setSecili(u.katman!)}>{u.katman}</button>}<span className="basis-64 grow">{u.metin}</span></li>)}
-        </ul></section>}
+            {u.katman && <button className="baglanti" onClick={() => setSecili(u.katman!)}>{u.katman}</button>}<span className="basis-64 grow">{u.metin}</span></li>)}
+        </ul></Kart></div>}
 
-      {ayar.bosluklar.length > 0 && <section className="kap pb-10" aria-labelledby="bosluk-baslik">
+      {ayar.bosluklar.length > 0 && <div className="kap pb-4 sm:pb-5"><Kart as="section" aria-labelledby="bosluk-baslik">
         <h2 id="bosluk-baslik">Kapı ve pencere boşlukları</h2>
         <p className="mt-1 text-sm text-soluk">Ölçü blok adından okunur. Boş kalan ölçüyü gir, yoksa duvardan düşülmez.</p>
         <ul className="mt-3 grid gap-x-8 border-t border-cizgi sm:grid-cols-2">
           {ayar.bosluklar.map((b) => <li key={b.blok} className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] items-end gap-3 border-b border-cizgi py-3">
-            <div><div className="break-words font-medium">{b.blok}</div><label className="flex min-h-8 items-center gap-2 text-sm text-soluk"><input type="checkbox" checked={b.dus} onChange={(e) => boslukDegis(b.blok, { dus: e.target.checked })} />{b.adet} adet, duvardan düş</label></div>
+            <div><div className="break-words font-medium">{b.blok}</div><label className="flex min-h-11 items-center gap-2 text-sm text-soluk"><input type="checkbox" checked={b.dus} onChange={(e) => boslukDegis(b.blok, { dus: e.target.checked })} />{b.adet} adet, duvardan düş</label></div>
             <label><span className="etiket">En (m)</span><SayiGirdi olcu etiket={`${b.blok} eni`} deger={b.en} degis={(v) => boslukDegis(b.blok, { en: v })} /></label>
             <label><span className="etiket">Yük. (m)</span><SayiGirdi olcu etiket={`${b.blok} yüksekliği`} deger={b.yukseklik} degis={(v) => boslukDegis(b.blok, { yukseklik: v })} /></label>
           </li>)}
-        </ul></section>}
+        </ul></Kart></div>}
 
-      <section className="bg-beton" aria-labelledby="sonuc-baslik">
-        <div className="kap py-8">
+      <div className="kap pb-8">
+        <Kart as="section" serit="sari" aria-labelledby="sonuc-baslik">
           <h2 id="sonuc-baslik">Çıkan metraj</h2>
           {satirlar.length === 0 ? <p className="mt-3">Henüz kalem yok. Yukarıdan bir katman seçip ölçüm yöntemini belirle.</p> : <>
             <div className="mt-3 overflow-x-auto"><table className="w-full border-collapse tabular-nums">
@@ -161,8 +165,8 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
                 : <Bag b="santiyeler" className="dugme dugme-ana">Aktarmak için şantiye ekle</Bag>}
               <span className="max-w-[46ch] text-sm text-soluk">Bu çizimi daha önce aktardıysan eski satırları yenilenir, poz numaraları kalır.</span>
             </div></>}
-        </div>
-      </section>
+        </Kart>
+      </div>
     </>
   );
 }
