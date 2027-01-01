@@ -1,4 +1,5 @@
 "use client";
+import { ilerleme } from "../../components/ilerleme.ts";
 import { hakedisHesapla, hakedisOnayla, kalemToplami, yerelTarih, type Hakedis, type Ilerleme, type Oranlar, type Sozlesme } from "@santiye/core";
 import { kimlik, type Veri } from "@santiye/data";
 import { useState } from "react";
@@ -22,10 +23,11 @@ export function HakedisSayfasi() {
       setSec(id); setHSec(null); setAyar(true); };
     if (!s) return <div className="kap py-8"><Ust ikon="hakedis" baslik="Hakediş" /><div className="mt-6"><BosDurum ikon="hakedis" baslik="Sözleşme yok" metin="Hakediş bir sözleşmeye bağlıdır. İşveren veya taşeron sözleşmesini ekle; kalemler metraj cetvelinden gelir.">{kalemler.length ? <button className="dugme dugme-ana" onClick={ekle}>Sözleşme ekle</button> : <Bag b="metraj" className="dugme dugme-ana">Önce metraj gir</Bag>}</BosDurum></div></div>;
     const hl = v.hakedisler.filter((h) => h.sozlesmeId === s.id).sort((a, b) => a.no - b.no), h = hl.find((x) => x.id === hSec) ?? hl[hl.length - 1], son = hl[hl.length - 1];
+    const il = ilerleme(v, santiye.id);
     const yeni = () => { const id = kimlik(); degistir((y) => ({ ...y, hakedisler: [...y.hakedisler, { id, sozlesmeId: s.id, no: (son?.no ?? 0) + 1, tarih: yerelTarih(), durum: "taslak", ilerleme: { ...son?.ilerleme }, fiyatFarki: son?.fiyatFarki ?? 0, kesintiler: [] }] })); setHSec(id); setAyar(false); };
     return (
       <div className="kap py-8">
-        <Ust ikon="hakedis" baslik="Hakediş"><button className="dugme" onClick={ekle}>Sözleşme ekle</button></Ust>
+        <Ust ikon="hakedis" baslik="Hakediş" {...(il.var ? { deger: [`%${sayi(il.oran, 0)}`, "iş yapıldı"] as [string, string] } : {})} durum={{ a: il.oran / 100 }}><button className="dugme" onClick={ekle}>Sözleşme ekle</button></Ust>
         <Kart className="mt-6 print:hidden"><div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
           <Alan ad="Sözleşme"><select id="soz" value={s.id} onChange={(o) => { setSec(o.target.value); setHSec(null); setAyar(false); }}>{sz.map((x) => <option key={x.id} value={x.id}>{x.taraf || "Adsız"}, {x.tur === "isveren" ? "işveren" : "taşeron"}{x.konu && `, ${x.konu}`}</option>)}</select></Alan>
           <button className="dugme" aria-expanded={ayar} onClick={() => setAyar(!ayar)}>{ayar ? "Sözleşmeyi kapat" : "Sözleşme ve fiyatlar"}</button>

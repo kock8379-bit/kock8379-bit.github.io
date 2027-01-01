@@ -39,7 +39,7 @@ function Cetvel({ santiyeId }: { santiyeId: string }) {
   return (
     <div className="kap py-8">
       <datalist id="poz-listesi">{v.pozlar.map((p) => <option key={p.id} value={p.pozNo}>{p.tanim}</option>)}</datalist>
-      <Ust ikon="metraj" baslik="Metraj cetveli">
+      <Ust ikon="metraj" baslik="Metraj cetveli" deger={[`${kalemler.length}`, "kalem ölçüldü"]} durum={{ n: kalemler.length }}>
           {kalemler.length > 0 && <button className="dugme" onClick={() => void kopyala()}>Excel için kopyala</button>}
           {kalemler.length > 0 && indirilebilir && <button className="dugme" onClick={() => indir("metraj.csv", "\ufeff" + tablo(kalemler, ";"), "text/csv")}>CSV indir</button>}
           <button className={`dugme ${kalemler.length ? "dugme-ana" : ""}`} onClick={yeniKalem}>Kalem ekle</button>

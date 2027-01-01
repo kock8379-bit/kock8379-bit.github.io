@@ -2,41 +2,12 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Hedef } from "./hedef.ts";
+import { ara, gun, kafes, kutu, mat, sik, studyo, type Secenek } from "./temel.ts";
 
 /** Yaka üstü, ayağın yeri, tabliye parçası boyu, ayak yüksekliği, suyun yarı genişliği. */
 const YU = 2.4, AX = 4.2, PB = 0.7, AY = 9.8, SU = 7;
-const kutu = (w: number, h: number, d: number, x = 0, y = 0, z = 0) => new T.BoxGeometry(w, h, d).translate(x, y, z);
-const mat = (c: string, o: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true, ...o });
-const ara = (a: number, b: number, t: number) => a + (b - a) * t, sik = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-
-/** Günün ışığı: saat, gök üst, gök alt, güneş rengi, güneş gücü, ortam gücü, gece. */
-const GUN: [number, string, string, string, number, number, number][] = [
-  [0, "#0e1a38", "#2b3c69", "#9fb4ff", 0.7, 0.75, 1], [5, "#1b2850", "#6a5f8c", "#9fb4ff", 0.7, 0.8, 1], [6.5, "#f6b998", "#fdebd3", "#ffc08a", 2.3, 1.5, 0], [8, "#b9def5", "#fdf3df", "#ffe3b8", 2.7, 1.7, 0],
-  [12, "#9ed8fb", "#e9f6fd", "#fff6e2", 3, 1.9, 0], [16, "#b5dcf3", "#fdf0d4", "#ffe2ad", 2.8, 1.7, 0], [18, "#f7ba7c", "#fde6bf", "#ffb56b", 2.5, 1.4, 0], [19.3, "#5a4a86", "#e58f78", "#ff9a6b", 1.1, 1, 0.7], [20.5, "#0e1a38", "#2b3c69", "#9fb4ff", 0.7, 0.75, 1], [24, "#0e1a38", "#2b3c69", "#9fb4ff", 0.7, 0.75, 1]];
-const r1 = new T.Color(), r2 = new T.Color();
-const renk = (a: string, b: string, t: number) => r1.set(a).lerp(r2.set(b), t);
-function gun(s: number) { let i = 0; while (i < GUN.length - 2 && s > GUN[i + 1]![0]) i++; const a = GUN[i]!, b = GUN[i + 1]!, t = sik((s - a[0]) / (b[0] - a[0]));
-  return { ust: `#${renk(a[1], b[1], t).getHexString()}`, alt: `#${renk(a[2], b[2], t).getHexString()}`, gunes: renk(a[3], b[3], t).getHex(), guc: ara(a[4], b[4], t), ortam: ara(a[5], b[5], t), gece: ara(a[6], b[6], t) }; }
-
-/** Kafes çubuklar: vincin kulesi ve kolu. */
-function kafes(boy: number, en: number, adim: number) {
-  const g: T.BufferGeometry[] = []; for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) g.push(kutu(0.09, boy, 0.09, (x * en) / 2, boy / 2, (z * en) / 2));
-  const c = Math.hypot(en, adim), a = Math.atan2(en, adim);
-  for (let y = 0, k = 1; y < boy - adim / 2; y += adim, k = -k) { for (const s of [-1, 1]) { g.push(new T.BoxGeometry(0.05, c, 0.05).rotateZ(k * a).translate(0, y + adim / 2, (s * en) / 2), new T.BoxGeometry(0.05, c, 0.05).rotateX(k * a).translate((s * en) / 2, y + adim / 2, 0)); } }
-  return mergeGeometries(g);
-}
-
-export interface Secenek { /** Kadrajın kayması, tuvalin kesri. Artı x sahneyi sağa, artı y aşağı iter. */ kadraj?: () => { x: number; y: number; olcek: number }; surukle?: boolean; gok?: HTMLElement }
-export function maketKur(tuval: HTMLCanvasElement, al: () => Hedef, { kadraj, surukle, gok }: Secenek) {
-  const az = matchMedia("(prefers-reduced-motion: reduce)").matches, kucuk = innerWidth < 700;
-  const r = new T.WebGLRenderer({ canvas: tuval, antialias: true, alpha: true, powerPreference: "low-power" });
-  r.setPixelRatio(Math.min(devicePixelRatio, kucuk ? 1.75 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
-  const s = new T.Scene(), kam = new T.PerspectiveCamera(24, 1, 1, 200);
-  const ekle = (g: T.BufferGeometry, m: T.Material, ust: T.Object3D = s, golge = true) => { const x = new T.Mesh(g, m); x.castShadow = golge; x.receiveShadow = true; ust.add(x); return x; };
-  const ortam = new T.HemisphereLight("#ffffff", "#d9c6a0", 1.7), gunes = new T.DirectionalLight("#fff", 3); s.add(ortam, gunes, gunes.target);
-  gunes.castShadow = true; gunes.shadow.mapSize.setScalar(kucuk ? 1024 : 2048); Object.assign(gunes.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 }); gunes.shadow.bias = -0.0006; gunes.shadow.normalBias = 0.04; gunes.shadow.radius = 4;
-
-  const beton = mat("#c9c5ba"), sari = mat("#f0bf1a"), koyu = mat("#2b2b28"), beyaz = mat("#fbfaf5"), turuncu = mat("#e0702c"), mavi = mat("#2f6fb5"), yesil = mat("#5fae62"), govde = mat("#8a5f3c"), toprak = mat("#dfc593"), cim = mat("#8cc474"), asfalt = mat("#6d6c68"), kirmizi = mat("#d2432f"), cam = mat("#8fd0f0", { roughness: 0.25 });
+export function maketKur(tuval: HTMLCanvasElement, al: () => Hedef, secenek: Secenek) {
+  const { s, M, ekle, kisi, basla, atilacak } = studyo(tuval, secenek, { boy: 17.5, en: 30, orta: 4 }), { beton, sari, koyu, beyaz, turuncu, mavi, yesil, govde, toprak, cim, asfalt, kirmizi, cam } = M;
 
   // Su ve iki yaka
   ekle(kutu(27, 0.4, 13, 0, -1.6, 0), mat("#7d5a3a")); ekle(kutu(SU * 2, 1.5, 12.98, 0, -0.65, 0), mat("#3291bd"), s, false);
@@ -91,25 +62,18 @@ export function maketKur(tuval: HTMLCanvasElement, al: () => Hedef, { kadraj, su
   const kazan = new T.Group(); kazan.position.set(0.65, 1.85, 0); kazan.rotation.z = Math.PI / 2 - 0.2; kamyon.add(kazan); const dondur = new T.Group(); kazan.add(dondur); ekle(mergeGeometries([new T.CylinderGeometry(0.88, 0.62, 1.1, 12).translate(0, -0.95, 0), new T.CylinderGeometry(0.88, 0.88, 0.9, 12).translate(0, 0.05, 0), new T.CylinderGeometry(0.42, 0.88, 1.3, 12).translate(0, 1.15, 0)]), beyaz, dondur); ekle(mergeGeometries([0, 1, 2].map((i) => new T.BoxGeometry(0.3, 0.92, 0.1).rotateZ(0.5).translate(0, 0.05, 0.87).rotateY((i * Math.PI * 2) / 3))), turuncu, dondur, false);
 
   // Çalışanlar
-  const tenR = ["#eab58c", "#c98d62", "#f1c7a4"], yelek = ["#f0702a", "#a5cf3a", "#2f9fd6"], baretR = [sari, beyaz, mavi];
-  const ekip = Array.from({ length: 12 }, (_, i) => { const g = new T.Group(); s.add(g); const bac = [-0.11, 0.11].map((x) => { const b = ekle(kutu(0.17, 0.46, 0.19, 0, -0.23, 0), mat("#33496b"), g); b.position.set(x, 0.48, 0); return b; }); ekle(kutu(0.48, 0.52, 0.3, 0, 0.74, 0), mat(yelek[i % 3]!), g); ekle(mergeGeometries([kutu(0.5, 0.07, 0.32, 0, 0.68, 0)]), beyaz, g, false);
-    const kollar = [-0.31, 0.31].map((x) => { const k = ekle(kutu(0.13, 0.48, 0.15, 0, -0.2, 0), mat(yelek[i % 3]!), g); k.position.set(x, 0.96, 0); return k; }); ekle(new T.IcosahedronGeometry(0.2, 2).translate(0, 1.2, 0), mat(tenR[i % 3]!, { flatShading: false }), g); ekle(mergeGeometries([new T.SphereGeometry(0.25, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().translate(0, 1.24, 0), new T.CylinderGeometry(0.31, 0.31, 0.04, 12).toNonIndexed().translate(0, 1.24, 0.04)]), baretR[i % 3]!, g);
-    g.scale.setScalar(0); const sira = i % 4; return { g, bac, kollar, hiz: 0.35 + (i % 5) * 0.07, faz: i * 2.4, z: [2, 2.7, -2, 3.2, 2.3, -2.5][i % 6]!, orta: i < 7 ? -8.9 + (i % 3) * 0.5 : 9.6, gen: 0.9 + (i % 3) * 0.25, durgun: i % 3 === 1 }; });
+  const ekip = Array.from({ length: 12 }, (_, i) => ({ ...kisi(i), hiz: 0.35 + (i % 5) * 0.07, faz: i * 2.4, z: [2, 2.7, -2, 3.2, 2.3, -2.5][i % 6]!, orta: i < 7 ? -8.9 + (i % 3) * 0.5 : 9.6, gen: 0.9 + (i % 3) * 0.25, durgun: i % 3 === 1 }));
 
   // Gece lambaları
   const lamba = mat("#fff3c9", { emissive: "#ffd98a", emissiveIntensity: 0 }), nokta: T.PointLight[] = [];
   const direk = (x: number, z: number, ust: T.Object3D, y = 0) => { ekle(kutu(0.08, 1.5, 0.08, x, y + 0.75, z), koyu, ust); ekle(kutu(0.16, 0.1, 0.44, x, y + 1.5, z - Math.sign(z) * 0.14), lamba, ust, false); }; for (const x of [-6, -2, 2, 6]) for (const z of [-1.5, 1.5]) direk(x, z, kork); for (const k of [-1, 1]) direk(k * 9.3, 1.65, s, YU);
   for (const [x, y, z] of [[-9.3, 4.4, 2.4], [9.8, 4.4, 2.2], [0, 4.6, 0]] as const) { const l = new T.PointLight("#ffcf80", 0, 13, 1.5); l.position.set(x, y, z); s.add(l); nokta.push(l); }
 
-  const d: Hedef = { ...al() }; let don = 0, donH = 0, en = 0, boy = 0, acik = true, kare = 0, son = 0, bitti = false; const t0 = performance.now();
-  const cerceve = () => { const g = tuval.parentElement!, w = g.clientWidth, h = g.clientHeight; if (!w || !h) return; if (w !== en || h !== boy) { en = w; boy = h; r.setSize(w, h, false); }
-    const k = kadraj?.() ?? { x: 0, y: 0, olcek: 1 }, a = w / h; kam.aspect = a; const tn = Math.tan((kam.fov * Math.PI) / 360), uz = Math.max(17.5 / (2 * tn), 30 / (2 * tn * a)) / k.olcek, el = 0.43, ac = d.aci + don;
-    kam.position.set(Math.sin(ac) * Math.cos(el) * uz, Math.sin(el) * uz + 4, Math.cos(ac) * Math.cos(el) * uz); kam.far = uz + 60; kam.lookAt(0, 4, 0); if (k.x || k.y) kam.setViewOffset(w, h, -k.x * w, -k.y * h, w, h); else kam.clearViewOffset(); kam.updateProjectionMatrix(); };
-  const ciz = (simdi: number) => {
-    if (bitti) return; kare = requestAnimationFrame(ciz); if (!acik || simdi - son < 30) return; const dt = Math.min(0.1, (simdi - son) / 1000); son = simdi;
-    const h = al(), y = az ? 1 : 1 - Math.exp(-dt * 4.5), t = az ? 0 : (simdi - t0) / 1000; for (const k of Object.keys(d) as (keyof Hedef)[]) d[k] = ara(d[k], h[k], y); don = ara(don, donH, y);
-    const g = gun(d.saat); if (gok) gok.style.background = `linear-gradient(${g.ust}, ${g.alt})`;
-    gunes.color.setHex(g.gunes); gunes.intensity = g.guc; ortam.intensity = g.ortam; const gp = ((sik(d.saat, 6, 19) - 6) / 13) * Math.PI; gunes.position.set(Math.cos(gp) * 22 * (1 - g.gece) + 12 * g.gece, 10 + Math.sin(gp) * 16, 15); camlar.forEach((m, i) => { m.emissiveIntensity = g.gece * [1.1, 0.8][i]!; }); lamba.emissiveIntensity = g.gece * 1.6; nokta.forEach((l) => { l.intensity = g.gece * 34; });
+  atilacak.push(cizG, cizM, cizL, kenar);
+  const d: Hedef = { ...al() };
+  return basla((y, t) => {
+    const h = al(); for (const k of Object.keys(d) as (keyof Hedef)[]) d[k] = ara(d[k], h[k], y); const g = gun(d.saat);
+    camlar.forEach((m, i) => { m.emissiveIntensity = g.gece * [1.1, 0.8][i]!; }); lamba.emissiveIntensity = g.gece * 1.6; nokta.forEach((l) => { l.intensity = g.gece * 34; });
     for (let i = 0; i < suP.count; i++) { const x = suP.getX(i), z = suP.getZ(i), ic = Math.abs(x) < SU - 0.1 && Math.abs(z) < 6.4; suP.setY(i, ic ? 0.17 + Math.sin(x * 1.3 + t * 1.1) * 0.035 + Math.sin(z * 1.7 - t * 0.9 + x) * 0.035 : 0.115); } suP.needsUpdate = true;
     hayal.visible = d.plan > 0.02; cizM.opacity = d.plan * 0.2; cizL.opacity = Math.min(1, d.plan * 1.1);
     for (const k of kule) { k.ayak.forEach(({ o, m, i }) => { const a = sik(d.ayak * PN - i); o.visible = a > 0.01; o.scale.y = Math.max(0.01, a); o.position.y = (1 - o.scale.y) * i * ph; m.color.copy(griR).lerp(sariR, sik(d.tabliye * PN * 1.25 - i)); });
@@ -122,10 +86,6 @@ export function maketKur(tuval: HTMLCanvasElement, al: () => Hedef, { kadraj, su
     palet.forEach((p, i) => { const q = sik(d.stok * 12 - i); p.visible = q > 0.02; p.scale.setScalar(Math.max(0.01, q)); });
     const kmx = ara(-14, -10.1, d.kamyon); teker.forEach((w) => { w.rotation.z = kmx / 0.44; }); kamyon.position.x = kmx; kamyon.visible = d.kamyon > 0.03; kamyon.scale.setScalar(Math.max(0.01, sik(d.kamyon * 1.5)) * 0.86); dondur.rotation.y = t * 1.3;
     ekip.forEach((e, i) => { const q = sik(d.kisi - i); e.g.visible = q > 0.02; if (!e.g.visible) return; const f = t * e.hiz + e.faz, yon = Math.cos(f); e.g.scale.setScalar(Math.max(0.01, q) * 1.12); const ustte = e.durgun && i < 5 && d.tabliye > 0.2 && d.bitis < 0.4; e.g.position.set(ustte ? -AX + (i === 1 ? 0.9 : -1) : e.orta + (e.durgun ? 0 : Math.sin(f) * e.gen), YU + 0.03, ustte ? 0.5 : e.z); e.g.rotation.y = e.durgun ? Math.PI + 0.5 * Math.sin(e.faz) : yon > 0 ? Math.PI / 2 : -Math.PI / 2; const sl = e.durgun ? 0 : Math.sin(t * 7 + e.faz) * 0.55 * Math.min(1, Math.abs(yon) * 2); e.bac[0]!.rotation.x = sl; e.bac[1]!.rotation.x = -sl; e.kollar[0]!.rotation.x = e.durgun ? -1.2 + Math.sin(t * 4 + i) * 0.35 : -sl; e.kollar[1]!.rotation.x = e.durgun ? -0.3 : sl; });
-    cerceve(); r.render(s, kam);
-  };
-  const gz = new IntersectionObserver(([e]) => { acik = !!e?.isIntersecting; }); gz.observe(tuval); kare = requestAnimationFrame(ciz);
-  let bx = 0, tut = false; const bas = (e: PointerEvent) => { tut = true; bx = e.clientX; tuval.setPointerCapture(e.pointerId); }, git = (e: PointerEvent) => { if (tut) { donH -= (e.clientX - bx) * 0.008; bx = e.clientX; } }, birak = () => { tut = false; };
-  if (surukle) { tuval.style.touchAction = "pan-y"; tuval.style.cursor = "grab"; tuval.addEventListener("pointerdown", bas); tuval.addEventListener("pointermove", git); tuval.addEventListener("pointerup", birak); tuval.addEventListener("pointercancel", birak); }
-  return () => { bitti = true; cancelAnimationFrame(kare); gz.disconnect(); tuval.removeEventListener("pointerdown", bas); tuval.removeEventListener("pointermove", git); tuval.removeEventListener("pointerup", birak); tuval.removeEventListener("pointercancel", birak); s.traverse((o) => { if (o instanceof T.Mesh) { o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: T.Material) => m.dispose()); } }); cizG.dispose(); cizM.dispose(); cizL.dispose(); kenar.dispose(); r.dispose(); };
+    return d;
+  });
 }

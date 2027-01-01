@@ -6,7 +6,7 @@ import {
 import { cizimdenAktar } from "@santiye/data";
 import { useMemo, useRef, useState } from "react";
 import { miktar, sayi } from "../../components/bicim.ts";
-import { Sahne } from "../../components/Sahne.tsx";
+import { Ikon } from "../../components/Ikon.tsx";
 import { Bag, useOrtam, Ust } from "../../components/Kabuk.tsx";
 import { Baslik, BilgiNotu, Kart } from "../../components/Kart.tsx";
 import { useVeri } from "../../components/useVeri.ts";
@@ -56,7 +56,7 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
         onDragOver={(o) => { o.preventDefault(); setUzerinde(true); }} onDragLeave={(o) => { if (!o.currentTarget.contains(o.relatedTarget as Node | null)) setUzerinde(false); }}
         onDrop={(o) => { o.preventDefault(); setUzerinde(false); const d = o.dataTransfer.files[0]; if (d) void ac(() => d); }}>
         {durum === "okunuyor" ? <p role="status" className="text-lg">Çizim okunuyor…</p> : <>
-          <Sahne ad="cizim" className="w-52" />
+          <span className="ikon-kutu mb-3 h-14 w-14"><Ikon ad="cizim" boy={30} /></span>
           <p className="text-xl font-medium">{uzerinde ? "Bırak, çizim açılsın" : "Çizimini buraya bırak, metrajı çıksın"}</p>
           <p className="-mt-3 text-soluk">DWG ve DXF dosyaları açılır.</p>
           <div className="flex flex-wrap justify-center gap-3">

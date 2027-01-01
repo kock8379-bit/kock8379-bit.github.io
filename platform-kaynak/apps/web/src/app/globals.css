@@ -59,7 +59,7 @@
   .renk-turuncu { --renk: var(--turuncu); --renk-acik: var(--turuncu-acik); --renk-ustu: #fff } .renk-yesil { --renk: var(--yesil); --renk-acik: var(--yesil-acik); --renk-ustu: #fff }
   .renk-mor { --renk: var(--mor); --renk-acik: var(--mor-acik); --renk-ustu: #fff }
   .ikon-kutu { @apply inline-grid flex-none place-items-center rounded-dugme; background: var(--renk, var(--sari)); color: var(--renk-ustu, var(--sari-ustu)) }
-  .afis { @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 overflow-hidden rounded-kart p-5 sm:gap-x-8 sm:px-8 sm:py-5; background: var(--renk-acik); border-bottom: 4px solid var(--renk) }
+  .afis { @apply grid grid-cols-[minmax(0,1fr)] items-center overflow-hidden rounded-kart lg:grid-cols-2; background: linear-gradient(120deg, var(--renk-acik) 30%, color-mix(in oklab, var(--renk) 42%, var(--yuzey))); border-bottom: 4px solid var(--renk) }
   .kart-renk { background: linear-gradient(160deg, var(--renk-acik), var(--yuzey) 75%) }
   .vinc-kanca { animation: salla 5s ease-in-out infinite alternate }
   .yapi-dolu { transform-box: fill-box; transform-origin: bottom; animation: yuksel 700ms ease-out }

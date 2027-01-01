@@ -2,7 +2,7 @@
 import { bagliHareketler, cariBakiye, hesapBakiye, kasaYonu, yerelTarih, type Cari, type HareketTuru, type KasaHareketi } from "@santiye/core";
 import { kimlik } from "@santiye/data";
 import { useState, type FormEvent } from "react";
-import { hucre, indir, para, tarihYaz, trMetin } from "../../components/bicim.ts";
+import { hucre, indir, para, sayi, tarihYaz, trMetin } from "../../components/bicim.ts";
 import { Ikon } from "../../components/Ikon.tsx";
 import { Alan, SantiyeGerek, useOrtam, Ust } from "../../components/Kabuk.tsx";
 import { Baslik, BosDurum, Kart, Rozet, Sekmeler } from "../../components/Kart.tsx";
@@ -19,9 +19,10 @@ export function KasaSayfasi() {
     const ad = new Map(v.personel.filter((p) => p.santiyeId === santiye.id).map((p) => [p.id, p.ad])), cad = new Map(v.cariler.map((c) => [c.id, c.ad])), el = v.kasa.filter((k) => k.santiyeId === santiye.id);
     const hepsi: Satir[] = [...el, ...bagliHareketler(santiye.id, v.avanslar.filter((a) => ad.has(a.personelId)).map((a) => ({ ...a, ad: ad.get(a.personelId)! })), v.sozlesmeler.filter((s) => s.santiyeId === santiye.id), v.hakedisler, v.kalemler)].sort((a, b) => b.tarih.localeCompare(a.tarih));
     const bakiye = v.cariler.map((c) => cariBakiye(c.id, el)), borc = -bakiye.filter((b) => b < 0).reduce((a, b) => a + b, 0), alacak = bakiye.filter((b) => b > 0).reduce((a, b) => a + b, 0);
+    const elde = hesapBakiye("nakit", hepsi) + hesapBakiye("banka", hepsi), giren = hepsi.filter((h) => kasaYonu(h.tur) > 0).reduce((a, h) => a + h.tutar, 0);
     const isaretli = (h: Satir) => `${kasaYonu(h.tur) > 0 ? "+" : kasaYonu(h.tur) < 0 ? "−" : ""}${para(h.tutar)}`;
     const csv = () => indir("kasa.csv", "\ufeff" + [["Tarih", "Tür", "Cari", "Hesap", "Açıklama", "Tutar"], ...hepsi.map((h) => [tarihYaz(h.tarih), TUR[h.tur], hucre(cad.get(h.cariId ?? "") ?? ""), kasaYonu(h.tur) ? (h.hesap === "nakit" ? "Nakit" : "Banka") : "", hucre(h.aciklama), trMetin(h.tutar)])].map((r) => r.join(";")).join("\n"), "text/csv");
-    return <div className="kap py-8"><Ust ikon="kasa" baslik="Kasa ve cari">{indirilebilir && hepsi.length > 0 && <button className="dugme" onClick={csv}>CSV indir</button>}</Ust>
+    return <div className="kap py-8"><Ust ikon="kasa" baslik="Kasa ve cari" deger={[sayi(elde, 0), "TL elde, kasa ve banka"]} durum={{ a: giren > 0 ? Math.max(0, elde) / giren : 0 }}>{indirilebilir && hepsi.length > 0 && <button className="dugme" onClick={csv}>CSV indir</button>}</Ust>
       <dl className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">{([["Nakit kasa", hesapBakiye("nakit", hepsi), "kasa", "renk-yesil"], ["Banka", hesapBakiye("banka", hepsi), "santiye", "renk-mavi"], ["Carilere borcumuz", borc, "hakedis", "renk-turuncu"], ["Carilerden alacağımız", alacak, "giris", "renk-mor"]] as const).map(([a, t, ik, r]) => <Kart key={a} className={`kart-renk sm:p-5 ${r}`}><dt className="flex items-center gap-2.5 text-sm leading-tight font-bold"><span className="ikon-kutu h-10 w-10"><Ikon ad={ik} boy={22} /></span>{a}</dt><dd className={`mt-3 text-lg font-bold tabular-nums sm:text-2xl ${t < 0 ? "text-kirmizi" : ""}`}>{para(t).replace("-", "−")}</dd></Kart>)}</dl>
       <Sekmeler etiket="Görünüm" secili={g} sec={setG} liste={[["hareket", "Hareketler"], ["cari", "Cariler"]]} />
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">{g === "hareket" ? <>

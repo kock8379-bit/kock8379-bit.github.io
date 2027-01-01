@@ -1,4 +1,5 @@
 "use client";
+import { depoDoluluk } from "../../components/ilerleme.ts";
 import { stokOzeti, talepDurumu, teslimAlinan, yerelTarih, yuvarla, type Malzeme, type StokHareketi, type Talep, type TalepDurumu } from "@santiye/core";
 import { kimlik, type Veri } from "@santiye/data";
 import { useState, type FormEvent } from "react";
@@ -18,7 +19,7 @@ export function DepoSayfasi() {
   return <SantiyeGerek baslik="Depo ve satınalma" ikon="depo">{({ v, santiye, degistir }) => {
     const mal = v.malzemeler.filter((m) => m.santiyeId === santiye.id), ad = new Map(mal.map((m) => [m.id, m])), stok = v.stok.filter((h) => ad.has(h.malzemeId)).sort((a, b) => b.tarih.localeCompare(a.tarih));
     const csv = () => indir("stok-hareketleri.csv", "\ufeff" + [["Tarih", "Tür", "Malzeme", "Miktar", "Birim", "İrsaliye", "Açıklama"], ...stok.map((h) => { const m = ad.get(h.malzemeId)!; return [tarihYaz(h.tarih), h.tur === "giris" ? "Giriş" : "Çıkış", hucre(m.ad), trMetin(h.miktar), m.birim, hucre(h.irsaliyeNo), hucre(h.aciklama)]; })].map((r) => r.join(";")).join("\n"), "text/csv");
-    return <div className="kap py-8"><Ust ikon="depo" baslik="Depo ve satınalma">{g === "stok" && indirilebilir && stok.length > 0 && <button className="dugme" onClick={csv}>CSV indir</button>}</Ust>
+    return <div className="kap py-8"><Ust ikon="depo" baslik="Depo ve satınalma" deger={[`${mal.length}`, "çeşit malzeme"]} durum={{ n: mal.length, a: depoDoluluk(v, santiye.id) }}>{g === "stok" && indirilebilir && stok.length > 0 && <button className="dugme" onClick={csv}>CSV indir</button>}</Ust>
       <Sekmeler etiket="Görünüm" secili={g} sec={setG} liste={[["stok", "Stok"], ["talep", "Talep ve sipariş"]]} />
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">
         {g === "stok" && <MalzemeFormu ekle={(m) => degistir((y) => ({ ...y, malzemeler: [...y.malzemeler, { ...m, id: kimlik(), santiyeId: santiye.id }] }))} />}

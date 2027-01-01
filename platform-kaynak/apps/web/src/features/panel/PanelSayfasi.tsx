@@ -2,7 +2,7 @@
 import { cezaHakedisi, hakedisHesapla, puantajOzeti, stokOzeti, talepDurumu, yerelTarih, type Disiplin } from "@santiye/core";
 import { miktar, para, sayi } from "../../components/bicim.ts";
 import { Ikon } from "../../components/Ikon.tsx";
-import { ilerleme } from "../../components/ilerleme.ts";
+import { depoDoluluk, ilerleme } from "../../components/ilerleme.ts";
 import { Bag, BOLUM_IKON, BOLUM_RENK } from "../../components/Kabuk.tsx";
 import { Maket } from "../../maket/Maket.tsx";
 import { oranla } from "../../maket/hedef.ts";
@@ -44,12 +44,11 @@ export function PanelSayfasi() {
     ...(kalem.length && !sz.length ? [["hakedis", "Hakediş için sözleşme ekle."]] as const : []),
   ];
   const saat = new Date().getHours(), selam = saat < 5 ? "İyi geceler" : saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar", disiplin = new Map(kalem.map((k) => [k.id, k.disiplin]));
-  const stoklar = v.malzemeler.filter((m) => m.santiyeId === santiye.id).map((m) => stokOzeti(m.id, v.stok)).filter((x) => x.giris > 0), doluluk = stoklar.length ? stoklar.reduce((a, x) => a + x.kalan / x.giris, 0) / stoklar.length : 0;
   const buAy = kayit.filter((k) => k.tarih.startsWith(ay)), hepsi = son.flatMap((x) => x.hepsi), taslak = hepsi.filter((h) => h.durum === "taslak").length;
 
   return (
     <div className="kap grid grid-cols-[minmax(0,1fr)] gap-4 py-6 sm:gap-5 sm:py-8">
-      <Kart as="section" aria-labelledby="ozet" className="grid grid-cols-[minmax(0,1fr)] overflow-hidden p-0! lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"><Maket surukle kadraj={() => ({ x: 0, y: 0.05, olcek: 0.9 })} yedek={oran} className="h-64 w-full sm:h-80 lg:order-2 lg:h-full lg:min-h-96" al={() => ({ ...oranla(oran), saat: saat + 0.5, kisi: Math.min(12, sahada), kamyon: 0, stok: doluluk, plan: oran > 0 ? 0 : 1, aci: 0.45 })} /><div className="kart-renk renk-sari p-5 sm:p-8">
+      <Kart as="section" aria-labelledby="ozet" className="grid grid-cols-[minmax(0,1fr)] overflow-hidden p-0! lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"><Maket surukle kadraj={() => ({ x: 0, y: 0.05, olcek: 0.9 })} yedek={oran} className="h-64 w-full sm:h-80 lg:order-2 lg:h-full lg:min-h-96" al={() => ({ ...oranla(oran), saat: saat + 0.5, kisi: Math.min(12, sahada), kamyon: 0, stok: depoDoluluk(v, santiye.id), plan: oran > 0 ? 0 : 1, aci: 0.45 })} /><div className="kart-renk renk-sari p-5 sm:p-8">
         <p className="text-lg font-medium">{selam}, {sahada ? `bugün ${sahada} kişi sahada` : "hayırlı işler"} 👷</p><h1 id="ozet" className="mt-1 font-extrabold tracking-tight">{santiye.ad}</h1>
         <p className="mt-1 text-soluk">{[santiye.isveren, santiye.il].filter(Boolean).join(", ")}{santiye.ornek && ". Buradaki veriler örnektir, fiyatlar gerçek değildir."}</p>
         <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

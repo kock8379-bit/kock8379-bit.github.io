@@ -19,7 +19,7 @@ export function SantiyeSayfasi() {
   const duzenle = (id: string, x: Partial<Santiye>) => degistir((y) => ({ ...y, santiyeler: y.santiyeler.map((s) => (s.id === id ? { ...s, ...x } : s)) }));
   return (
     <div className="kap py-8">
-      <Ust ikon="santiye" baslik="Şantiyeler" />
+      <Ust ikon="santiye" baslik="Şantiyeler" deger={[`${v.santiyeler.length}`, "şantiye"]} durum={{ n: v.santiyeler.length, liste: v.santiyeler.map((s) => ilerleme(v, s.id).oran / 100) }} />
       <Kart as="form" className="mt-6 grid items-end gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_auto]" onSubmit={(o: FormEvent) => {
         o.preventDefault();
         if (!ad.trim()) return;

@@ -2,7 +2,6 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { Bag, BOLUM_IKON, BOLUM_RENK, type Bolum } from "./Kabuk.tsx";
 import { Ikon, type IkonAdi } from "./Ikon.tsx";
-import { Sahne } from "./Sahne.tsx";
 
 /** Sol kenardaki ince şerit: sari etkin, soluk etkin olmayan, koyu bilgi, hata uyarı. */
 export type Serit = "sari" | "koyu" | "soluk" | "hata";
@@ -19,7 +18,7 @@ export const Baslik = ({ ikon, id, alt, h: H = "h2", className = "", children }:
 /** Ekran boşken ne yapılacağını söyler. İçine tek bir düğme konur. */
 export const BosDurum = ({ ikon, baslik, metin, children }: { ikon: IkonAdi; baslik: string; metin: string; children?: ReactNode }) => (
   <Kart className="kart-bos grid justify-items-center py-10 text-center sm:py-14">
-    <Sahne ad={ikon} className="w-56" />
+    <span className="ikon-kutu mb-3 h-14 w-14"><Ikon ad={ikon} boy={30} /></span>
     <h2 className="mt-4">{baslik}</h2><p className="mt-1 max-w-[48ch] text-soluk">{metin}</p>{children && <div className="mt-5">{children}</div>}
   </Kart>);
 

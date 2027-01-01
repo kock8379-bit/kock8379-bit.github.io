@@ -2,7 +2,8 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { Ikon, type IkonAdi } from "./Ikon.tsx";
 import { BosDurum } from "./Kart.tsx";
-import { Sahne } from "./Sahne.tsx";
+import type { BolumDurumu } from "../maket/bolum3d.ts";
+import { Bolum3D } from "../maket/Bolum3D.tsx";
 import { ornekKapat, useKayitHatasi, useVeri } from "./useVeri.ts";
 
 export type Bolum = "panel" | "santiyeler" | "pozlar" | "dwg" | "metraj" | "puantaj" | "hakedis" | "taseron" | "depo" | "kasa" | "defter" | "tanitim";
@@ -65,8 +66,10 @@ export function SantiyeGerek({ baslik, ikon, children }: { baslik: string; ikon:
   if (!d.santiye) return <div className="kap grid gap-6 py-8"><Ust baslik={baslik} ikon={ikon} /><BosDurum ikon={ikon} baslik="Önce bir şantiye ekle" metin="Metraj, puantaj ve hakediş şantiyeye bağlı tutulur."><Bag b="santiyeler" className="dugme dugme-ana">Şantiye ekle</Bag></BosDurum></div>;
   return <>{children({ ...d, santiye: d.santiye })}</>;
 }
-export const Ust = ({ baslik, ikon, children }: { baslik: string; ikon: IkonAdi; children?: ReactNode }) => (
-  <div className="afis"><div className="min-w-0"><h1 className="font-extrabold tracking-tight">{baslik}</h1><p className="mt-1.5 max-w-[56ch] leading-snug sm:text-lg print:hidden">{CUMLE[ikon]}</p>
-    {children && <div className="mt-4 hidden flex-wrap gap-2 sm:flex print:hidden">{children}</div>}</div>
-    <Sahne ad={ikon} className="w-28 self-end sm:w-60 print:hidden" />{children && <div className="col-span-full flex flex-wrap gap-2 sm:hidden print:hidden">{children}</div>}</div>);
+/** Sayfanın tepesi: başlık, o bölümün öne çıkan rakamı ve kayda göre değişen 3D sahne. durum verilmezse sahne süs olarak dolu görünür. */
+export const Ust = ({ baslik, ikon, deger, durum = { a: 0.7, n: 6, liste: [1, 0.6, 0.3, 0.8, 0.2, 1], hava: "Parçalı bulutlu" }, children }: { baslik: string; ikon: IkonAdi; deger?: [string, string]; durum?: BolumDurumu; children?: ReactNode }) => (
+  <div className="afis"><Bolum3D ad={ikon} durum={durum} className="h-44 sm:h-72 lg:order-2 lg:h-full lg:min-h-84 print:hidden" />
+    <div className="min-w-0 px-5 pt-3 pb-5 sm:p-8 print:p-0"><h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{baslik}</h1><p className="mt-2 max-w-[44ch] leading-snug sm:text-lg print:hidden">{CUMLE[ikon]}</p>
+      {deger && <p className="mt-4 flex flex-wrap items-baseline gap-x-2 print:hidden"><strong className="text-4xl leading-none font-extrabold tracking-tight tabular-nums sm:text-6xl">{deger[0]}</strong><span className="text-lg font-bold">{deger[1]}</span></p>}
+      {children && <div className="mt-5 flex flex-wrap gap-2 print:hidden">{children}</div>}</div></div>);
 export const Alan = ({ ad, children, className = "" }: { ad: string; children: ReactNode; className?: string }) => <label className={`block ${className}`}><span className="etiket">{ad}</span>{children}</label>;

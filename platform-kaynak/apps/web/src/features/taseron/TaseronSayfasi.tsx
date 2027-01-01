@@ -1,4 +1,5 @@
 "use client";
+import { ilerleme } from "../../components/ilerleme.ts";
 import { cezaHakedisi, hakedisHesapla, kalemToplami, yerelTarih, type Ceza, type Sozlesme } from "@santiye/core";
 import { kimlik, type Veri } from "@santiye/data";
 import { useState, type FormEvent } from "react";
@@ -11,7 +12,7 @@ import { SilDugmesi } from "../../components/SilDugmesi.tsx";
 type Degis = (f: (v: Veri) => Veri) => void;
 export const TaseronSayfasi = () => <SantiyeGerek baslik="Taşeron" ikon="taseron">{({ v, santiye, degistir }) => {
   const sz = v.sozlesmeler.filter((s) => s.santiyeId === santiye.id && s.tur === "taseron");
-  return <div className="kap py-8"><Ust ikon="taseron" baslik="Taşeron" /><p className="mt-4 text-sm text-soluk">Sözleşme ve birim fiyatlar Hakediş ekranından düzenlenir.</p>
+  return <div className="kap py-8"><Ust ikon="taseron" baslik="Taşeron" deger={[`${sz.length}`, "ekip sözleşmeli"]} durum={{ n: sz.length, a: ilerleme(v, santiye.id, "taseron").oran / 100 }} /><p className="mt-4 text-sm text-soluk">Sözleşme ve birim fiyatlar Hakediş ekranından düzenlenir.</p>
     {sz.length === 0 ? <div className="mt-6"><BosDurum ikon="taseron" baslik="Taşeron sözleşmesi yok" metin="Hakediş ekranında sözleşme ekle ve türünü Taşeron seç."><Bag b="hakedis" className="dugme dugme-ana">Hakedişe git</Bag></BosDurum></div>
       : <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5">{sz.map((s) => <TaseronKarti key={s.id} s={s} v={v} degistir={degistir} />)}</div>}</div>;
 }}</SantiyeGerek>;
