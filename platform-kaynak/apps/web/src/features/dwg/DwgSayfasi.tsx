@@ -120,7 +120,7 @@ export function DwgSayfasi({ oku, ornek, not }: Props) {
                     <span className="whitespace-nowrap tabular-nums">{k.dahil && o ? miktar(o.deger, o.birim) : ""}</span>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-2 pl-8">
-                    <select className="max-w-64 flex-1" aria-label={`${k.ad} ölçüm yöntemi`} value={k.dahil ? k.yontem : "yok"} onChange={(e) => { const y = e.target.value as Yontem; katmanDegis(k.ad, { yontem: y, dahil: y !== "yok" }); }}>
+                    <select className="max-w-64 grow basis-44" aria-label={`${k.ad} ölçüm yöntemi`} value={k.dahil ? k.yontem : "yok"} onChange={(e) => { const y = e.target.value as Yontem; katmanDegis(k.ad, { yontem: y, dahil: y !== "yok" }); }}>
                       {(Object.keys(YONTEMLER) as Yontem[]).map((y) => <option key={y} value={y}>{YONTEMLER[y].ad}</option>)}
                     </select>
                     {k.dahil && kalin && <label className="flex items-center gap-2 text-sm">Kalınlık (cm)<span className="w-20"><SayiGirdi olcu etiket={`${k.ad} kalınlığı, santimetre`} deger={k.kalinlik === null ? null : Math.round(k.kalinlik * 1000) / 10} degis={(v) => katmanDegis(k.ad, { kalinlik: v === null ? null : v / 100 })} /></span></label>}
