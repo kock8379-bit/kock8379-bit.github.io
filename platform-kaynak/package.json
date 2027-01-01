@@ -1,0 +1,24 @@
+{
+  "name": "santiye-platform",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @santiye/web",
+    "build": "npm run build -w @santiye/web",
+    "servis": "npm start -w @santiye/dwg-okuyucu",
+    "test": "vitest run",
+    "tip": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

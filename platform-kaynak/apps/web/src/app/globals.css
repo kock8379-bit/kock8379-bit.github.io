@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@source "../";
+
+:root { color-scheme: light dark; --zemin: light-dark(#ffffff, #1a1a19); --murekkep: light-dark(#141412, #f3f2ec); --soluk: light-dark(#5d5d57, #a9a89f);
+  --beton: light-dark(#ecece8, #282826); --cizgi: light-dark(#cfcfc9, #45453f); --kirmizi: light-dark(#b3261e, #ff9c92); }
+:root[data-theme="light"] { color-scheme: light } :root[data-theme="dark"] { color-scheme: dark }
+@theme inline { --color-zemin: var(--zemin); --color-murekkep: var(--murekkep); --color-soluk: var(--soluk); --color-beton: var(--beton);
+  --color-cizgi: var(--cizgi); --color-kirmizi: var(--kirmizi); --color-sari: #ffe600; --font-sans: "Hanken Grotesk", system-ui, sans-serif; }
+
+@layer base {
+  body { @apply m-0 bg-zemin text-murekkep font-sans text-base antialiased; overflow-x: clip }
+  h1 { @apply text-3xl font-medium leading-tight sm:text-4xl } h2 { @apply text-xl font-medium }
+  :focus-visible { outline: 3px solid var(--murekkep); outline-offset: 2px }
+  input, select { @apply h-11 w-full min-w-0 border border-cizgi bg-zemin px-2.5 text-base text-murekkep }
+  input[type="checkbox"] { @apply h-5 w-5 flex-none; accent-color: var(--murekkep) }
+  input.sayi { @apply text-right tabular-nums }
+  button { @apply cursor-pointer } button:disabled { @apply cursor-not-allowed opacity-50 }
+}
+@layer components {
+  .dugme-ana { @apply border-sari bg-sari text-[#141412] }
+  .kap { @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 }
+  .etiket { @apply mb-1 block text-sm text-soluk }
+}
+@utility dugme { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; border: 1px solid var(--murekkep); padding-inline: 1rem; font-weight: 500 }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

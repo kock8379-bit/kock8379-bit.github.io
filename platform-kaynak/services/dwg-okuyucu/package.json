@@ -1,0 +1,16 @@
+{
+  "name": "@santiye/dwg-okuyucu",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "main": "./src/cevir.ts",
+  "scripts": {
+    "start": "tsx src/sunucu.ts"
+  },
+  "dependencies": {
+    "@mlightcad/libredwg-web": "^0.10.5",
+    "@santiye/core": "^0.1.0",
+    "tsx": "^4.23.18"
+  }
+}
