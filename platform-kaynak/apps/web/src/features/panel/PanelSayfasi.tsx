@@ -1,5 +1,5 @@
 "use client";
-import { hakedisHesapla, kalemToplami, puantajOzeti, yerelTarih } from "@santiye/core";
+import { cezaHakedisi, hakedisHesapla, kalemToplami, puantajOzeti, stokOzeti, talepDurumu, yerelTarih } from "@santiye/core";
 import { ornekVeri } from "@santiye/data";
 import { miktar, para, sayi } from "../../components/bicim.ts";
 import { Bag } from "../../components/Kabuk.tsx";
@@ -38,11 +38,17 @@ export function PanelSayfasi() {
   const kayit = Object.values(v.puantaj).filter((k) => kisi.has(k.personelId)), isc = puantajOzeti(kayit.filter((k) => k.tarih.startsWith(ay)), [], v.mesai);
   const bugunku = kayit.filter((k) => k.tarih === bugun), sahada = bugunku.filter((k) => k.gun > 0).length, aktif = v.personel.filter((p) => p.santiyeId === santiye.id && p.aktif).length;
   const satirlar = isv.flatMap((x) => x.r?.satirlar ?? []).filter((x) => x.metraj > 0);
+  const acikTalep = v.talepler.filter((t) => t.santiyeId === santiye.id && ["talep", "teklif"].includes(talepDurumu(t, v.stok))).length;
+  const bekleyenCeza = v.cezalar.filter((c) => sz.some((s) => s.id === c.sozlesmeId) && !cezaHakedisi(c, v.hakedisler)).length;
   const isler = [
     ...(kalem.length ? [] : [["dwg", "Metraj henüz yok. Çizim yükle veya cetvele elle gir."]] as const),
     ...(kalem.some((k) => !k.pozNo) ? [["metraj", `${kalem.filter((k) => !k.pozNo).length} metraj kaleminin poz numarası boş.`]] as const : []),
     ...(aktif && bugunku.length < aktif ? [["puantaj", `Bugünün puantajında ${aktif - bugunku.length} kişi işaretlenmedi.`]] as const : []),
     ...son.filter((x) => x.h?.durum === "taslak").map((x) => ["hakedis", `${x.s.taraf}, ${x.h!.no} nolu hakediş taslak. Net ${para(x.r!.net)}.`] as const),
+    ...v.malzemeler.filter((m) => m.santiyeId === santiye.id && m.kritik > 0 && stokOzeti(m.id, v.stok).kalan <= m.kritik).map((m) => ["depo", `${m.ad} azaldı, ${sayi(stokOzeti(m.id, v.stok).kalan)} ${m.birim} kaldı.`] as const),
+    ...(acikTalep ? [["depo", `${acikTalep} malzeme talebi sipariş bekliyor.`]] as const : []),
+    ...(bekleyenCeza ? [["taseron", `${bekleyenCeza} taşeron cezası hakedişe işlenmedi.`]] as const : []),
+    ...(kalem.length && !v.defter.some((g) => g.santiyeId === santiye.id && g.tarih === bugun) ? [["defter", "Bugünün şantiye defteri boş."]] as const : []),
     ...(kalem.length && !sz.length ? [["hakedis", "Hakediş için sözleşme ekle."]] as const : []),
   ];
   const oran = bedel ? (100 * yapilan) / bedel : 0;

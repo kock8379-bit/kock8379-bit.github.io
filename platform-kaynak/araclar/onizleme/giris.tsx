@@ -5,13 +5,17 @@ import { isciyleOku } from "../../apps/web/src/features/dwg/cadOku.ts";
 import { DwgSayfasi } from "../../apps/web/src/features/dwg/DwgSayfasi.tsx";
 import { CetvelSayfasi } from "../../apps/web/src/features/metraj/CetvelSayfasi.tsx";
 
+import { DefterSayfasi } from "../../apps/web/src/features/defter/DefterSayfasi.tsx";
+import { DepoSayfasi } from "../../apps/web/src/features/depo/DepoSayfasi.tsx";
+import { KasaSayfasi } from "../../apps/web/src/features/kasa/KasaSayfasi.tsx";
+import { TaseronSayfasi } from "../../apps/web/src/features/taseron/TaseronSayfasi.tsx";
 import { HakedisSayfasi } from "../../apps/web/src/features/hakedis/HakedisSayfasi.tsx";
 import { PanelSayfasi } from "../../apps/web/src/features/panel/PanelSayfasi.tsx";
 import { PozSayfasi } from "../../apps/web/src/features/poz/PozSayfasi.tsx";
 import { PuantajSayfasi } from "../../apps/web/src/features/puantaj/PuantajSayfasi.tsx";
 import { SantiyeSayfasi } from "../../apps/web/src/features/santiye/SantiyeSayfasi.tsx";
 
-const SAYFA = { panel: PanelSayfasi, santiyeler: SantiyeSayfasi, pozlar: PozSayfasi, metraj: CetvelSayfasi, puantaj: PuantajSayfasi, hakedis: HakedisSayfasi };
+const SAYFA = { panel: PanelSayfasi, santiyeler: SantiyeSayfasi, pozlar: PozSayfasi, metraj: CetvelSayfasi, puantaj: PuantajSayfasi, hakedis: HakedisSayfasi, taseron: TaseronSayfasi, depo: DepoSayfasi, kasa: KasaSayfasi, defter: DefterSayfasi };
 const oku = (d: File) => isciyleOku(d, new URL(".", document.baseURI).href.replace(/\/$/, ""));
 const ornek = async () => {
   const y = await fetch("kat-plani.dwg.bin");

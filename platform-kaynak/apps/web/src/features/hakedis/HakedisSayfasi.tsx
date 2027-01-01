@@ -50,7 +50,7 @@ function SozlesmeAyari({ s, v, degistir, kilitli }: { s: Sozlesme; v: Veri; degi
     <ul className="mt-2">{v.kalemler.filter((k) => k.santiyeId === s.santiyeId).map((k) => { const var_ = k.id in s.fiyatlar; return <li key={k.id} className="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-3 border-b border-cizgi py-2">
       <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={var_} onChange={(o) => { const f = { ...s.fiyatlar }; if (o.target.checked) f[k.id] = poz.get(k.pozNo) ?? 0; else delete f[k.id]; d({ fiyatlar: f }); }} /><span>{k.tanim || "Adsız kalem"}<span className="block text-sm text-soluk">{[k.pozNo, miktar(kalemToplami(k.satirlar).net, k.birim)].filter(Boolean).join(", ")}</span></span></label>
       {var_ && <SayiGirdi etiket={`${k.tanim} birim fiyatı`} deger={s.fiyatlar[k.id]!} degis={(f) => d({ fiyatlar: { ...s.fiyatlar, [k.id]: f ?? 0 } })} />}</li>; })}</ul>
-    <div className="mt-3"><SilDugmesi ad="Sözleşmeyi sil" onay={kilitli ? "Bütün hakedişleriyle kalıcı sil" : "Kalıcı sil"} sil={() => degistir((y) => ({ ...y, sozlesmeler: y.sozlesmeler.filter((x) => x.id !== s.id), hakedisler: y.hakedisler.filter((x) => x.sozlesmeId !== s.id) }))} /></div>
+    <div className="mt-3"><SilDugmesi ad="Sözleşmeyi sil" onay={kilitli ? "Bütün hakedişleriyle kalıcı sil" : "Kalıcı sil"} sil={() => degistir((y) => ({ ...y, sozlesmeler: y.sozlesmeler.filter((x) => x.id !== s.id), hakedisler: y.hakedisler.filter((x) => x.sozlesmeId !== s.id), cezalar: y.cezalar.filter((x) => x.sozlesmeId !== s.id) }))} /></div>
   </Kart>;
 }
 

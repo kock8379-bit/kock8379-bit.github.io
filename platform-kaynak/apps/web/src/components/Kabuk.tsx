@@ -4,8 +4,8 @@ import type { IkonAdi } from "./Ikon.tsx";
 import { BosDurum } from "./Kart.tsx";
 import { useKayitHatasi, useVeri } from "./useVeri.ts";
 
-export type Bolum = "panel" | "santiyeler" | "pozlar" | "dwg" | "metraj" | "puantaj" | "hakedis";
-const BOLUMLER: [Bolum, string][] = [["panel", "Genel bakış"], ["dwg", "DWG'den metraj"], ["metraj", "Metraj cetveli"], ["hakedis", "Hakediş"], ["puantaj", "Puantaj"], ["pozlar", "Pozlar"], ["santiyeler", "Şantiyeler"]];
+export type Bolum = "panel" | "santiyeler" | "pozlar" | "dwg" | "metraj" | "puantaj" | "hakedis" | "taseron" | "depo" | "kasa" | "defter";
+const BOLUMLER: [Bolum, string][] = [["panel", "Genel bakış"], ["dwg", "DWG'den metraj"], ["metraj", "Metraj cetveli"], ["hakedis", "Hakediş"], ["taseron", "Taşeron"], ["puantaj", "Puantaj"], ["depo", "Depo"], ["kasa", "Kasa"], ["defter", "Defter"], ["pozlar", "Pozlar"], ["santiyeler", "Şantiyeler"]];
 
 /** indirilebilir: dosya indirme ve yazdırma, deneme sayfasının çerçevesinde çalışmaz. */
 interface Ortam { git: (b: Bolum) => void; adres: (b: Bolum) => string; indirilebilir: boolean }
@@ -30,7 +30,7 @@ export function Kabuk({ etkin, children }: { etkin: Bolum; children: ReactNode }
             {d.v.santiyeler.map((s) => <option key={s.id} value={s.id}>{s.ad}</option>)}</select>}
         </div>
         <nav ref={menu} className="kap flex gap-6 overflow-x-auto" aria-label="Bölümler">
-          {BOLUMLER.map(([b, ad]) => <span key={b} aria-current={b === etkin ? "page" : undefined} className="flex-none"><Bag b={b} className={`flex min-h-12 items-center border-b-4 whitespace-nowrap ${b === etkin ? "border-sari font-medium" : "border-transparent text-soluk"}`}>{ad}</Bag></span>)}
+          {BOLUMLER.map(([b, ad]) => <span key={b} aria-current={b === etkin ? "page" : undefined} className="flex-none"><Bag b={b} className={`flex min-h-12 min-w-11 items-center justify-center border-b-4 whitespace-nowrap ${b === etkin ? "border-sari font-medium" : "border-transparent text-soluk"}`}>{ad}</Bag></span>)}
         </nav>
       </header>
       {hata && <p role="alert" className="bg-kirmizi px-4 py-2 text-center text-yuzey">Değişiklikler kaydedilemiyor. Tarayıcının depolama izni kapalı veya alanı dolu.</p>}

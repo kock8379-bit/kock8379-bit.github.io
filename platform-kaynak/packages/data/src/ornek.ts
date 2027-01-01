@@ -35,5 +35,15 @@ export function ornekVeri(bugun = yerelTarih()): Veri {
     if (!pazar) v.puantaj[`${p.id}|${tarih}`] = { personelId: p.id, tarih, gun: (g + i) % 9 === 0 ? 0 : (g + i) % 7 === 0 ? 0.5 : 1, mesai: (g + i) % 5 === 0 ? 2 : 0, yevmiye: p.yevmiye };
   });
   v.avanslar = [{ id: "a1", personelId: "w0", tarih: bugun, tutar: 1000 }];
+  v.cezalar = [{ id: "cz1", sozlesmeId: "s2", tarih: bugun, ad: "Baretsiz çalışma", tutar: 1500 }];
+  v.cariler = [{ id: "c1", ad: "Örnek Yapı Market", tur: "tedarikci", telefon: "" }, { id: "c2", ad: "Örnek Hazır Beton", tur: "tedarikci", telefon: "" }];
+  v.malzemeler = [{ id: "m1", santiyeId: S, ad: "Gazbeton 20 cm", birim: "m³", kritik: 10 }, { id: "m2", santiyeId: S, ad: "Alçı sıva", birim: "torba", kritik: 50 }];
+  v.stok = [{ id: "st1", malzemeId: "m1", tarih: bugun, tur: "giris", miktar: 60, irsaliyeNo: "ÖRN-001", aciklama: "", talepId: "t1" }, { id: "st2", malzemeId: "m1", tarih: bugun, tur: "cikis", miktar: 42.5, irsaliyeNo: "", aciklama: "1. kat dış duvar" },
+    { id: "st3", malzemeId: "m2", tarih: bugun, tur: "giris", miktar: 120, irsaliyeNo: "ÖRN-002", aciklama: "" }, { id: "st4", malzemeId: "m2", tarih: bugun, tur: "cikis", miktar: 80, irsaliyeNo: "", aciklama: "1. kat salon" }];
+  v.talepler = [{ id: "t1", santiyeId: S, no: 1, tarih: bugun, malzemeId: "m1", miktar: 90, gerekli: "", aciklama: "2. kat duvarları", teklifler: [{ id: "q1", firma: "Örnek Yapı Market", birimFiyat: 2400 }, { id: "q2", firma: "Örnek Blok", birimFiyat: 2550 }], secilen: "q1", iptal: false },
+    { id: "t2", santiyeId: S, no: 2, tarih: bugun, malzemeId: "m2", miktar: 200, gerekli: "", aciklama: "2. kat sıvası", teklifler: [{ id: "q3", firma: "Örnek Yapı Market", birimFiyat: 185 }, { id: "q4", firma: "Örnek Alçı", birimFiyat: 179.5 }], secilen: null, iptal: false }];
+  v.kasa = [{ id: "k1", santiyeId: S, tarih: bugun, tur: "alis", cariId: "c1", hesap: "nakit", tutar: 144000, aciklama: "Gazbeton faturası" }, { id: "k2", santiyeId: S, tarih: bugun, tur: "odeme", cariId: "c1", hesap: "banka", tutar: 60000, aciklama: "Gazbeton ön ödeme" },
+    { id: "k3", santiyeId: S, tarih: bugun, tur: "tahsilat", cariId: null, hesap: "nakit", tutar: 25000, aciklama: "Merkezden kasa avansı" }, { id: "k4", santiyeId: S, tarih: bugun, tur: "gider", cariId: null, hesap: "nakit", tutar: 3250, aciklama: "Yemek" }];
+  v.defter = [{ id: "d1", santiyeId: S, tarih: bugun, hava: "Açık", sicaklik: "12", isler: "1. kat dış duvar örüldü. Salon alçı sıvasına başlandı.", notlar: "Gazbetonun kalanı bekleniyor.", fotolar: [] }];
   return v;
 }

@@ -1,9 +1,12 @@
 /** Veri erişimi. Ekranlar yalnızca bu dosyayı bilir; Supabase sürümü aynı arayüzle eklenecek. */
-import type { Avans, Birim, Disiplin, Hakedis, MesaiKurali, MetrajKalemi, Personel, PuantajKaydi, Sozlesme } from "@santiye/core";
+import { fotoAl, fotoKaydet } from "./foto.ts";
+import type { Avans, Birim, Cari, Ceza, Disiplin, Hakedis, KasaHareketi, Malzeme, MesaiKurali, MetrajKalemi, Personel, PuantajKaydi, Sozlesme, StokHareketi, Talep } from "@santiye/core";
 
 export interface Santiye { id: string; ad: string; isveren: string; il: string; baslangic: string; bitis: string; ornek?: boolean }
 export interface Poz { id: string; pozNo: string; tanim: string; birim: Birim; disiplin: Disiplin; fiyat: number | null }
 export type SantiyeKalemi = MetrajKalemi & { santiyeId: string };
+/** Günde bir kayıt. Çalışan sayısı ve gelen malzeme burada tutulmaz, puantaj ve depodan okunur. */
+export interface DefterGunu { id: string; santiyeId: string; tarih: string; hava: string; sicaklik: string; isler: string; notlar: string; fotolar: string[] }
 export interface Veri {
   surum: 2;
   etkin: string | null;
@@ -17,8 +20,16 @@ export interface Veri {
   mesai: MesaiKurali;
   sozlesmeler: Sozlesme[];
   hakedisler: Hakedis[];
+  cezalar: Ceza[];
+  malzemeler: Malzeme[];
+  stok: StokHareketi[];
+  talepler: Talep[];
+  cariler: Cari[];
+  kasa: KasaHareketi[];
+  defter: DefterGunu[];
 }
-export const bosVeri = (): Veri => ({ surum: 2, etkin: null, santiyeler: [], pozlar: [], kalemler: [], personel: [], puantaj: {}, avanslar: [], mesai: { gunlukSaat: 7.5, katsayi: 1.5 }, sozlesmeler: [], hakedisler: [] });
+export const bosVeri = (): Veri => ({ surum: 2, etkin: null, santiyeler: [], pozlar: [], kalemler: [], personel: [], puantaj: {}, avanslar: [], mesai: { gunlukSaat: 7.5, katsayi: 1.5 }, sozlesmeler: [], hakedisler: [],
+  cezalar: [], malzemeler: [], stok: [], talepler: [], cariler: [], kasa: [], defter: [] });
 export const kimlik = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 const ANAHTAR = "santiye.veri.v2", ESKI = "santiye.metraj.v1";
@@ -71,9 +82,11 @@ export function cizimdenAktar(v: Veri, santiyeId: string, dosya: string, yeni: M
 /** Şantiyeyi ve ona bağlı her şeyi siler. */
 export function santiyeSil(v: Veri, id: string): Veri {
   const p = new Set(v.personel.filter((x) => x.santiyeId === id).map((x) => x.id)), s = new Set(v.sozlesmeler.filter((x) => x.santiyeId === id).map((x) => x.id));
+  const m = new Set(v.malzemeler.filter((x) => x.santiyeId === id).map((x) => x.id)), kalan = <T extends { santiyeId: string }>(l: T[]) => l.filter((x) => x.santiyeId !== id);
   const santiyeler = v.santiyeler.filter((x) => x.id !== id);
   return { ...v, santiyeler, etkin: v.etkin === id ? santiyeler[0]?.id ?? null : v.etkin, kalemler: v.kalemler.filter((x) => x.santiyeId !== id), personel: v.personel.filter((x) => x.santiyeId !== id),
-    puantaj: Object.fromEntries(Object.entries(v.puantaj).filter(([, k]) => !p.has(k.personelId))), avanslar: v.avanslar.filter((x) => !p.has(x.personelId)), sozlesmeler: v.sozlesmeler.filter((x) => !s.has(x.id)), hakedisler: v.hakedisler.filter((x) => !s.has(x.sozlesmeId)) };
+    puantaj: Object.fromEntries(Object.entries(v.puantaj).filter(([, k]) => !p.has(k.personelId))), avanslar: v.avanslar.filter((x) => !p.has(x.personelId)), sozlesmeler: v.sozlesmeler.filter((x) => !s.has(x.id)), hakedisler: v.hakedisler.filter((x) => !s.has(x.sozlesmeId)),
+    cezalar: v.cezalar.filter((x) => !s.has(x.sozlesmeId)), malzemeler: kalan(v.malzemeler), stok: v.stok.filter((x) => !m.has(x.malzemeId)), talepler: kalan(v.talepler), kasa: kalan(v.kasa), defter: kalan(v.defter) };
 }
 
 const BIRIM: Record<string, Birim> = { m2: "m²", "m²": "m²", m3: "m³", "m³": "m³", m: "m", mt: "m", metre: "m", ad: "adet", adet: "adet", kg: "kg", ton: "ton", tn: "ton" };
@@ -98,4 +111,20 @@ export function pozYapistir(metin: string): { pozlar: Omit<Poz, "id">[]; atlanan
   }
   return { pozlar, atlanan };
 }
+/** Yedek, defter fotoğraflarını da taşır. */
+export async function yedekYaz(v: Veri): Promise<string> {
+  const fotolar: Record<string, string> = {};
+  for (const id of v.defter.flatMap((d) => d.fotolar)) {
+    const b = await fotoAl(id); if (!b) continue;
+    fotolar[id] = await new Promise<string>((t, h) => { const o = new FileReader(); o.onload = () => t(o.result as string); o.onerror = () => h(o.error); o.readAsDataURL(b); });
+  }
+  return JSON.stringify({ ...v, fotolar });
+}
+export async function yedekOku(metin: string): Promise<Veri> {
+  const { fotolar, ...v } = veriCoz(metin) as Veri & { fotolar?: Record<string, string> };
+  for (const [id, u] of Object.entries(fotolar ?? {})) if (u.startsWith("data:image/")) await fotoKaydet(id, await (await fetch(u)).blob());
+  return v;
+}
+
 export { ornekVeri } from "./ornek.ts";
+export { fotoAl, fotoKaydet, fotoSil } from "./foto.ts";

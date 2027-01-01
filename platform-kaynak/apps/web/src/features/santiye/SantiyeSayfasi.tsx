@@ -1,6 +1,6 @@
 "use client";
 import { yerelTarih } from "@santiye/core";
-import { kimlik, santiyeSil, veriCoz, type Santiye, type Veri } from "@santiye/data";
+import { fotoSil, kimlik, santiyeSil, yedekOku, yedekYaz, type Santiye, type Veri } from "@santiye/data";
 import { useState, type FormEvent } from "react";
 import { indir, tarihYaz } from "../../components/bicim.ts";
 import { Alan, useOrtam, Ust } from "../../components/Kabuk.tsx";
@@ -32,13 +32,13 @@ export function SantiyeSayfasi() {
       </Kart>
       <p role="status" className="mt-2 min-h-6 text-sm">{mesaj}</p>
       {v.santiyeler.length === 0 ? <BosDurum ikon="santiye" baslik="Henüz şantiye yok" metin="Şantiyeni ekle. Metraj, puantaj ve hakediş kayıtları ona bağlanır."><button className="dugme dugme-ana" onClick={() => document.getElementById("s-ad")?.focus()}>İlk şantiyeni ekle</button></BosDurum>
-        : <ul className="mt-2 grid items-start gap-4 sm:gap-5 lg:grid-cols-2">{v.santiyeler.map((s) => <SantiyeKarti key={s.id} s={s} v={v} duzenle={(x) => duzenle(s.id, x)} ac={() => { degistir((y) => ({ ...y, etkin: s.id })); git("panel"); }} sil={() => degistir((y) => santiyeSil(y, s.id))} />)}</ul>}
+        : <ul className="mt-2 grid items-start gap-4 sm:gap-5 lg:grid-cols-2">{v.santiyeler.map((s) => <SantiyeKarti key={s.id} s={s} v={v} duzenle={(x) => duzenle(s.id, x)} ac={() => { degistir((y) => ({ ...y, etkin: s.id })); git("panel"); }} sil={() => { void fotoSil(v.defter.filter((g) => g.santiyeId === s.id).flatMap((g) => g.fotolar)).catch(() => {}); degistir((y) => santiyeSil(y, s.id)); }} />)}</ul>}
       <BilgiNotu baslik="Yedek" className="mt-8">
         <p>Kayıtlar şimdilik yalnızca bu tarayıcıda durur. Tarayıcı verisi silinirse kaybolur. {indirilebilir ? "Düzenli yedek al." : "Bu deneme sayfasında yedek indirilemez, gerçek işini burada tutma."}</p>
-        {indirilebilir && <div className="mt-3 flex flex-wrap gap-3"><button className="dugme" onClick={() => indir(`santiye-yedek-${yerelTarih()}.json`, JSON.stringify(v), "application/json")}>Yedek indir</button>
+        {indirilebilir && <div className="mt-3 flex flex-wrap gap-3"><button className="dugme" onClick={() => void yedekYaz(v).then((m) => indir(`santiye-yedek-${yerelTarih()}.json`, m, "application/json"), () => { setMesaj("Yedek hazırlanamadı. Fotoğraflar okunamadı."); scrollTo(0, 0); })}>Yedek indir</button>
           <label className="dugme relative cursor-pointer py-2 focus-within:outline-3">Yedeği geri yükle (mevcut kayıtların yerine geçer)<input type="file" accept="application/json,.json" className="sr-only" onChange={async (o) => {
             const f = o.target.files?.[0]; o.target.value = ""; if (!f) return;
-            try { const y = veriCoz(await f.text()); degistir(() => y); setMesaj("Yedek geri yüklendi."); } catch { setMesaj("Dosya okunamadı. Bu programdan alınmış bir yedek seç."); } scrollTo(0, 0);
+            try { const y = await yedekOku(await f.text()); degistir(() => y); setMesaj("Yedek geri yüklendi."); } catch { setMesaj("Dosya okunamadı. Bu programdan alınmış bir yedek seç."); } scrollTo(0, 0);
           }} /></label></div>}
       </BilgiNotu>
     </div>
@@ -66,7 +66,7 @@ function SantiyeKarti({ s, v, duzenle, ac, sil }: { s: Santiye; v: Veri; duzenle
         {s.il && <Rozet>{s.il}</Rozet>}{etkin && <Rozet tur="sari">Seçili</Rozet>}</div>
       <div className="-mt-1 -mr-2"><Menu etiket={`${s.ad || "Adsız şantiye"} işlemleri`}>{(kapat) => <>
         <button type="button" role="menuitem" className={MENU_OGESI} onClick={() => { kapat(); setForm(true); }}>Düzenle</button>
-        <SilDugmesi menude ad="Sil" onay="Metraj, puantaj ve hakedişleriyle kalıcı sil" sil={sil} /></>}</Menu></div>
+        <SilDugmesi menude ad="Sil" onay="Bütün kayıtlarıyla kalıcı sil" sil={sil} /></>}</Menu></div>
     </div>
     <p className="mt-1 text-soluk">{[s.isveren || "İşveren girilmedi", sure].filter(Boolean).join(", ")}</p>
     <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-cizgi pt-4">{sayac.map(([a, n]) => <div key={a} className="flex flex-col-reverse justify-end"><dt className="text-sm leading-snug text-soluk">{a}</dt><dd className="text-xl font-medium tabular-nums">{n}</dd></div>)}</dl>

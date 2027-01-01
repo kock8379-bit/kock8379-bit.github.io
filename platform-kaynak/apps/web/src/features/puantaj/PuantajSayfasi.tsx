@@ -4,7 +4,7 @@ import { kimlik } from "@santiye/data";
 import { useState, type FormEvent } from "react";
 import { hucre, indir, para, sayi, trMetin } from "../../components/bicim.ts";
 import { Alan, SantiyeGerek, useOrtam, Ust } from "../../components/Kabuk.tsx";
-import { BosDurum, Kart } from "../../components/Kart.tsx";
+import { BosDurum, Kart, Sekmeler } from "../../components/Kart.tsx";
 import { SayiGirdi } from "../../components/SayiGirdi.tsx";
 import { SilDugmesi } from "../../components/SilDugmesi.tsx";
 
@@ -32,7 +32,7 @@ export function PuantajSayfasi() {
     return (
       <div className="kap py-8">
         <Ust baslik="Puantaj">{indirilebilir && g === "ay" && <button className="dugme" onClick={() => indir(`puantaj-${ay}.csv`, "\ufeff" + [["Ad", "Görev", "Gün", "Mesai (saat)", "Gün tutarı", "Mesai tutarı", "Hakediş", "Avans", "Kalan"], ...ozet.map(({ p, o }) => [hucre(p.ad), hucre(p.gorev), ...[o.gun, o.mesai, o.gunTutari, o.mesaiTutari, o.brut, o.avans, o.kalan].map(trMetin)])].map((r) => r.join(";")).join("\n"), "text/csv")}>CSV indir</button>}</Ust>
-        <div className="mt-5 flex" role="group" aria-label="Görünüm">{([["gun", "Günlük"], ["ay", "Aylık"], ["personel", "Personel"]] as const).map(([k, a]) => <button key={k} aria-pressed={g === k} className={`min-h-11 border border-murekkep px-4 first:rounded-l-dugme last:rounded-r-dugme not-first:border-l-0 focus-visible:z-10 ${g === k ? "bg-murekkep text-yuzey" : "bg-yuzey"}`} onClick={() => setG(k)}>{a}</button>)}</div>
+        <Sekmeler etiket="Görünüm" secili={g} sec={setG} liste={[["gun", "Günlük"], ["ay", "Aylık"], ["personel", "Personel"]]} />
 
         {g !== "personel" && kisiler.length === 0 && <div className="mt-6"><BosDurum ikon="puantaj" baslik="Personel yok" metin="Puantaj tutmak için önce çalışanları ve yevmiyelerini ekle."><button className="dugme dugme-ana" onClick={() => setG("personel")}>Personel ekle</button></BosDurum></div>}
 

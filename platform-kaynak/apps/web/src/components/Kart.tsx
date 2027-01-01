@@ -35,3 +35,6 @@ export const BilgiNotu = ({ baslik, hata, className = "", children, ...r }: { ba
     <span className={hata ? "text-kirmizi" : "text-soluk"}><Ikon ad={hata ? "uyari" : "bilgi"} /></span>
     <div className="min-w-0 flex-1">{baslik && <h2 className="text-base leading-5">{baslik}</h2>}<div className={`max-w-[75ch] ${baslik ? "mt-1" : ""} ${hata ? "" : "text-soluk"}`}>{children}</div></div>
   </Kart>);
+
+export const Sekmeler = <T extends string>({ etiket, secili, sec, liste }: { etiket: string; secili: T; sec: (k: T) => void; liste: readonly (readonly [T, string])[] }) => (
+  <div className="mt-5 flex" role="group" aria-label={etiket}>{liste.map(([k, a]) => <button key={k} type="button" aria-pressed={secili === k} className={`min-h-11 border border-murekkep px-4 first:rounded-l-dugme last:rounded-r-dugme not-first:border-l-0 focus-visible:z-10 ${secili === k ? "bg-murekkep text-yuzey" : "bg-yuzey"}`} onClick={() => sec(k)}>{a}</button>)}</div>);
