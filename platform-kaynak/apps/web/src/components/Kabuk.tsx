@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useRef, type ReactNode } from "re
 import { Ikon, type IkonAdi } from "./Ikon.tsx";
 import { BosDurum } from "./Kart.tsx";
 import { Sahne } from "./Sahne.tsx";
-import { useKayitHatasi, useVeri } from "./useVeri.ts";
+import { ornekKapat, useKayitHatasi, useVeri } from "./useVeri.ts";
 
 export type Bolum = "panel" | "santiyeler" | "pozlar" | "dwg" | "metraj" | "puantaj" | "hakedis" | "taseron" | "depo" | "kasa" | "defter" | "tanitim";
 const BOLUMLER: [Bolum, string][] = [["panel", "Genel bakış"], ["dwg", "DWG'den metraj"], ["metraj", "Metraj cetveli"], ["hakedis", "Hakediş"], ["taseron", "Taşeron"], ["puantaj", "Puantaj"], ["depo", "Depo"], ["kasa", "Kasa"], ["defter", "Defter"], ["pozlar", "Pozlar"], ["santiyeler", "Şantiyeler"]];
@@ -37,20 +37,21 @@ export function Bag({ b, className, children }: { b: Bolum; className?: string; 
 }
 
 export function Kabuk({ etkin, children }: { etkin: Bolum; children: ReactNode }) {
-  const d = useVeri(), hata = useKayitHatasi(), menu = useRef<HTMLElement>(null);
+  const d = useVeri(), { git } = useOrtam(), hata = useKayitHatasi(), menu = useRef<HTMLElement>(null);
   useEffect(() => { const m = menu.current, a = m?.querySelector<HTMLElement>("[aria-current]"); if (m && a) m.scrollLeft = a.offsetLeft - m.offsetLeft - 24; }, [etkin]);
   return (
     <>
       <header className="border-b border-cizgi bg-yuzey print:hidden">
         <div className="kap flex items-center justify-between gap-4 py-2">
           <Bag b="panel" className="flex min-h-11 items-center gap-2.5 leading-tight font-medium"><span className="ikon-kutu h-9 w-9"><Ikon ad="vinc" /></span>Şantiye Platformu</Bag>
-          {d && d.v.santiyeler.length > 0 && <select id="santiye-sec" className="max-w-64" aria-label="Şantiye" value={d.v.etkin ?? ""} onChange={(o) => d.degistir((v) => ({ ...v, etkin: o.target.value }))}>
+          {d && !d.ornekte && d.v.santiyeler.length > 0 && <select id="santiye-sec" className="max-w-64" aria-label="Şantiye" value={d.v.etkin ?? ""} onChange={(o) => d.degistir((v) => ({ ...v, etkin: o.target.value }))}>
             {d.v.santiyeler.map((s) => <option key={s.id} value={s.id}>{s.ad}</option>)}</select>}
         </div>
         <nav ref={menu} className="kap flex gap-5 overflow-x-auto" aria-label="Bölümler">
           {BOLUMLER.map(([b, ad]) => <span key={b} aria-current={b === etkin ? "page" : undefined} className={`flex-none ${BOLUM_RENK[b]}`}><Bag b={b} className={`flex min-h-12 min-w-11 items-center justify-center gap-1.5 border-b-4 whitespace-nowrap ${b === etkin ? "border-sari font-medium" : "border-transparent text-soluk"}`}><span className="text-(--renk)"><Ikon ad={BOLUM_IKON[b]} boy={18} kalin={1.8} /></span>{ad}</Bag></span>)}
         </nav>
       </header>
+      {d?.ornekte && <div className="border-b border-cizgi bg-sari-yumusak print:hidden"><div className="kap flex items-center justify-between gap-4 py-1.5"><p className="text-sm leading-snug sm:text-base"><strong>Örnek şantiyedesin.</strong> İstediğini dene, hiçbiri kaydedilmez.</p><button className="dugme flex-none" onClick={() => { ornekKapat(); git("panel"); scrollTo(0, 0); }}>Örnekten çık</button></div></div>}
       {hata && <p role="alert" className="bg-kirmizi px-4 py-2 text-center text-yuzey">Değişiklikler kaydedilemiyor. Tarayıcının depolama izni kapalı veya alanı dolu.</p>}
       <main className={BOLUM_RENK[etkin]}>{children}</main>
     </>

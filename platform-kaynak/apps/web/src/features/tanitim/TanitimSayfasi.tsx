@@ -3,9 +3,9 @@ import { hakedisHesapla, kalemToplami, puantajOzeti, stokOzeti } from "@santiye/
 import { ornekVeri } from "@santiye/data";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { para, sayi } from "../../components/bicim.ts";
-import { Bag, BOLUM_IKON, BOLUM_RENK, CUMLE, type Bolum } from "../../components/Kabuk.tsx";
+import { Bag, BOLUM_IKON, BOLUM_RENK, CUMLE, useOrtam, type Bolum } from "../../components/Kabuk.tsx";
 import { Sahne } from "../../components/Sahne.tsx";
-import { useVeri } from "../../components/useVeri.ts";
+import { ornekAc, useVeri } from "../../components/useVeri.ts";
 import { Maket } from "../../maket/Maket.tsx";
 import { oranla, type Hedef } from "../../maket/hedef.ts";
 
@@ -21,7 +21,7 @@ const KARTLAR: [Bolum, string][] = [["dwg", "DWG'den metraj"], ["metraj", "Metra
 const yumusak = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function TanitimSayfasi() {
-  const d = useVeri(), kok = useRef<HTMLDivElement>(null), konum = useRef(0), ustR = useRef(0), [durak, setDurak] = useState(0), [oran, setOran] = useState(65), oranR = useRef(oran);
+  const d = useVeri(), ortam = useOrtam(), kok = useRef<HTMLDivElement>(null), konum = useRef(0), ustR = useRef(0), [durak, setDurak] = useState(0), [oran, setOran] = useState(65), oranR = useRef(oran);
   // Rakamlar örnek şantiyeden, uygulamanın kendi hesabıyla gelir.
   const o = useMemo(() => { const v = ornekVeri("2027-01-20"), m = (ad: string) => kalemToplami(v.kalemler.find((k) => k.id.endsWith(ad))!.satirlar), gz = v.malzemeler[0]!;
     return { v, duvar: m("/duvar"), beton: m("/beton").net, kalip: m("/kalip").net, gunluk: puantajOzeti(Object.values(v.puantaj).filter((k) => k.tarih === "2027-01-20"), [], v.mesai), gz, stok: stokOzeti(gz.id, v.stok) }; }, []);
@@ -33,7 +33,7 @@ export function TanitimSayfasi() {
   const al = (): Hedef => { const p = konum.current, i = Math.min(DURAK.length - 2, Math.floor(p)), t = yumusak(0.2, 0.8, p - i), a = DURAK[i]![2], b = DURAK[i + 1]![2], h = {} as Hedef; for (const k of Object.keys(a) as (keyof Hedef)[]) h[k] = a[k] + (b[k] - a[k]) * t;
     return Math.abs(p - 4) < 0.35 ? { ...h, ...oranla(oranR.current) } : h; };
   const git = (i: number) => { const k = kok.current!; scrollTo({ top: scrollY + k.getBoundingClientRect().top + (i * k.offsetHeight) / DURAK.length, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
-  const basla = d?.santiye ? <Bag b="panel" className="dugme dugme-ana dugme-buyuk">Şantiyene dön</Bag> : <><Bag b="santiyeler" className="dugme dugme-ana dugme-buyuk">Şantiye ekle</Bag><button className="dugme dugme-buyuk" onClick={() => { d?.degistir(() => ornekVeri()); scrollTo(0, 0); }}>Örnek şantiyeyi aç</button></>;
+  const basla = d?.santiye ? <Bag b="panel" className="dugme dugme-ana dugme-buyuk">{d.ornekte ? "Örneğe dön" : "Şantiyene dön"}</Bag> : <><Bag b="santiyeler" className="dugme dugme-ana dugme-buyuk">Şantiye ekle</Bag><button className="dugme dugme-buyuk" onClick={() => { ornekAc(); ortam.git("panel"); scrollTo(0, 0); }}>Örnek şantiyeyi aç</button></>;
 
   return <div className="tanitim">
     <div ref={kok} className="relative">

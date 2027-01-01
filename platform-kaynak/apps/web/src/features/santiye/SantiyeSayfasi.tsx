@@ -9,10 +9,10 @@ import { Yapi } from "../../components/Yapi.tsx";
 import { Baslik, BilgiNotu, BosDurum, Cubuk, Kart, Rozet } from "../../components/Kart.tsx";
 import { Menu, MENU_OGESI } from "../../components/Menu.tsx";
 import { SilDugmesi } from "../../components/SilDugmesi.tsx";
-import { useVeri } from "../../components/useVeri.ts";
+import { ornekKapat, useVeri } from "../../components/useVeri.ts";
 
 export function SantiyeSayfasi() {
-  const d = useVeri(), { git, indirilebilir } = useOrtam();
+  const d = useVeri(true), { git, indirilebilir } = useOrtam();
   const [ad, setAd] = useState(""), [isveren, setIsveren] = useState(""), [il, setIl] = useState(""), [mesaj, setMesaj] = useState("");
   if (!d) return <div className="min-h-96" />;
   const { v, degistir } = d;
@@ -23,7 +23,7 @@ export function SantiyeSayfasi() {
       <Kart as="form" className="mt-6 grid items-end gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_auto]" onSubmit={(o: FormEvent) => {
         o.preventDefault();
         if (!ad.trim()) return;
-        const id = kimlik();
+        const id = kimlik(); ornekKapat();
         degistir((y) => ({ ...y, etkin: id, santiyeler: [...y.santiyeler, { id, ad: ad.trim(), isveren: isveren.trim(), il: il.trim(), baslangic: "", bitis: "" }] }));
         setAd(""); setIsveren(""); setIl(""); setMesaj("Şantiye eklendi ve seçildi.");
       }}>
@@ -35,13 +35,13 @@ export function SantiyeSayfasi() {
       </Kart>
       <p role="status" className="mt-2 min-h-6 text-sm">{mesaj}</p>
       {v.santiyeler.length === 0 ? <BosDurum ikon="santiye" baslik="Henüz şantiye yok" metin="Şantiyeni ekle. Metraj, puantaj ve hakediş kayıtları ona bağlanır."><button className="dugme dugme-ana" onClick={() => document.getElementById("s-ad")?.focus()}>İlk şantiyeni ekle</button></BosDurum>
-        : <ul className="mt-2 grid items-start gap-4 sm:gap-5 lg:grid-cols-2">{v.santiyeler.map((s) => <SantiyeKarti key={s.id} s={s} v={v} duzenle={(x) => duzenle(s.id, x)} ac={() => { degistir((y) => ({ ...y, etkin: s.id })); git("panel"); }} sil={() => { void fotoSil(v.defter.filter((g) => g.santiyeId === s.id).flatMap((g) => g.fotolar)).catch(() => {}); degistir((y) => santiyeSil(y, s.id)); }} />)}</ul>}
+        : <ul className="mt-2 grid items-start gap-4 sm:gap-5 lg:grid-cols-2">{v.santiyeler.map((s) => <SantiyeKarti key={s.id} s={s} v={v} duzenle={(x) => duzenle(s.id, x)} ac={() => { ornekKapat(); degistir((y) => ({ ...y, etkin: s.id })); git("panel"); }} sil={() => { void fotoSil(v.defter.filter((g) => g.santiyeId === s.id).flatMap((g) => g.fotolar)).catch(() => {}); degistir((y) => santiyeSil(y, s.id)); }} />)}</ul>}
       <BilgiNotu baslik="Yedek" className="mt-8">
         <p>Kayıtlar şimdilik yalnızca bu tarayıcıda durur. Tarayıcı verisi silinirse kaybolur. {indirilebilir ? "Düzenli yedek al." : "Bu deneme sayfasında yedek indirilemez, gerçek işini burada tutma."}</p>
         {indirilebilir && <div className="mt-3 flex flex-wrap gap-3"><button className="dugme" onClick={() => void yedekYaz(v).then((m) => indir(`santiye-yedek-${yerelTarih()}.json`, m, "application/json"), () => { setMesaj("Yedek hazırlanamadı. Fotoğraflar okunamadı."); scrollTo(0, 0); })}>Yedek indir</button>
           <label className="dugme relative cursor-pointer py-2 focus-within:outline-3">Yedeği geri yükle (mevcut kayıtların yerine geçer)<input type="file" accept="application/json,.json" className="sr-only" onChange={async (o) => {
             const f = o.target.files?.[0]; o.target.value = ""; if (!f) return;
-            try { const y = await yedekOku(await f.text()); degistir(() => y); setMesaj("Yedek geri yüklendi."); } catch { setMesaj("Dosya okunamadı. Bu programdan alınmış bir yedek seç."); } scrollTo(0, 0);
+            try { const y = await yedekOku(await f.text()); ornekKapat(); degistir(() => y); setMesaj("Yedek geri yüklendi."); } catch { setMesaj("Dosya okunamadı. Bu programdan alınmış bir yedek seç."); } scrollTo(0, 0);
           }} /></label></div>}
       </BilgiNotu>
     </div>
