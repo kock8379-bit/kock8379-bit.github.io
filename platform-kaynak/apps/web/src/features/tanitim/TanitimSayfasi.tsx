@@ -1,5 +1,5 @@
 "use client";
-import { hakedisHesapla, kalemToplami, puantajOzeti, stokOzeti } from "@santiye/core";
+import { hakedisHesapla, kalemToplami, puantajOzeti, stokOzeti, type MetrajKalemi } from "@santiye/core";
 import { ornekVeri } from "@santiye/data";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { para, sayi } from "../../components/bicim.ts";
@@ -7,7 +7,7 @@ import { Bag, BOLUM_IKON, BOLUM_RENK, CUMLE, useOrtam, type Bolum } from "../../
 import { Sahne } from "../../components/Sahne.tsx";
 import { ornekAc, useVeri } from "../../components/useVeri.ts";
 import { Maket } from "../../maket/Maket.tsx";
-import type { Hedef } from "../../maket/hedef.ts";
+import { KATLAR, type Hedef } from "../../maket/hedef.ts";
 
 /** Günün durakları. Sayfa kaydıkça maket bir duraktan ötekine geçer. */
 const DURAK: [string, string, Hedef][] = [
@@ -17,6 +17,9 @@ const DURAK: [string, string, Hedef][] = [
   ["13:00", "Malzeme", { saat: 13, is: 0.62, kisi: 4, kamyon: 1, stok: 1, plan: 0, aci: -0.35 }],
   ["17:30", "Hakediş", { saat: 17.6, is: 0.6, kisi: 4, kamyon: 0, stok: 0.5, plan: 0, aci: 0.4 }],
   ["20:30", "Defter", { saat: 20.6, is: 1, kisi: 0, kamyon: 0, stok: 0.15, plan: 0, aci: 0.5 }]];
+/** Maketteki sitenin hakedişi: her katta 4 daire, daire başına 125 m² inşaat. Birim fiyat 2026'nın orta kalite anahtar teslim piyasasından (30-35 bin TL/m²) yuvarlak bir değerdir. */
+const DAIRE = KATLAR.reduce((a, k) => a + k, 0) * 4, ALAN = DAIRE * 125, M2_FIYAT = 30000;
+const SITE: MetrajKalemi = { id: "site", pozNo: "", tanim: "Anahtar teslim site inşaatı", birim: "m²", disiplin: "kaba", satirlar: [{ id: "1", aciklama: "", tur: "ilave", adet: ALAN, en: null, boy: null, yukseklik: null, kaynak: "elle" }] };
 const KARTLAR: [Bolum, string][] = [["dwg", "DWG'den metraj"], ["metraj", "Metraj cetveli"], ["hakedis", "Hakediş"], ["taseron", "Taşeron"], ["puantaj", "Puantaj"], ["depo", "Depo ve satınalma"], ["kasa", "Kasa ve cari"], ["defter", "Şantiye defteri"]];
 const yumusak = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -25,7 +28,7 @@ export function TanitimSayfasi() {
   // Rakamlar örnek şantiyeden, uygulamanın kendi hesabıyla gelir.
   const o = useMemo(() => { const v = ornekVeri("2027-01-20"), m = (ad: string) => kalemToplami(v.kalemler.find((k) => k.id.endsWith(ad))!.satirlar), gz = v.malzemeler[0]!;
     return { v, duvar: m("/duvar"), beton: m("/beton").net, kalip: m("/kalip").net, gunluk: puantajOzeti(Object.values(v.puantaj).filter((k) => k.tarih === "2027-01-20"), [], v.mesai), gz, stok: stokOzeti(gz.id, v.stok) }; }, []);
-  const hak = useMemo(() => { const s = o.v.sozlesmeler[0]!; return hakedisHesapla({ id: "t", sozlesmeId: s.id, no: 1, tarih: "2027-01-20", durum: "taslak", fiyatFarki: 0, kesintiler: [], ilerleme: Object.fromEntries(o.v.kalemler.map((k) => [k.id, { tip: "yuzde" as const, deger: oran }])) }, s, o.v.kalemler); }, [o, oran]);
+  const hak = useMemo(() => hakedisHesapla({ id: "t", sozlesmeId: "site", no: 1, tarih: "2027-01-20", durum: "taslak", fiyatFarki: 0, kesintiler: [], ilerleme: { site: { tip: "yuzde", deger: oran } } }, { ...o.v.sozlesmeler[0]!, id: "site", fiyatlar: { site: M2_FIYAT } }, [SITE]), [o, oran]);
 
   useEffect(() => { let bekle = 0; const oku = () => { bekle = 0; const k = kok.current; if (!k) return; ustR.current = Math.max(0, k.getBoundingClientRect().top); k.style.setProperty("--ust", `${ustR.current}px`); const p = Math.min(DURAK.length - 1, Math.max(0, -k.getBoundingClientRect().top / (k.offsetHeight / DURAK.length))); konum.current = p; setDurak(Math.round(p));
       k.querySelectorAll<HTMLElement>("[data-durak]").forEach((e, i) => { e.style.opacity = `${1 - yumusak(0.3, 0.52, Math.abs(p - i))}`; }); };
@@ -46,14 +49,14 @@ export function TanitimSayfasi() {
         <Durak saat="08:00" baslik="Önce çizim konuşur." metin="DWG'yi bırak, duvarı ve boşluğu kendi bulsun. Kapı ve pencere kendiliğinden düşülür." sayi={sayi(o.beton)} birim="m³ beton" liste={[["Kalıp", `${sayi(o.kalip)} m²`], ["Duvar", `${sayi(o.duvar.net)} m²`], ["Düşülen boşluk", `${sayi(o.duvar.minha)} m²`]]} />
         <Durak saat="10:00" baslik="Ekip sahada, bloklar yükseliyor." metin="Tam, yarım, yok. Bir dokunuşla işaretle, yevmiye ve mesai hesaplansın." sayi={`${o.v.personel.length}`} birim="kişi iş başında" liste={[["O günün yevmiyesi", `${sayi(o.gunluk.gun, 1)} gün`], ["Mesai", `${sayi(o.gunluk.mesai, 1)} saat`], ["İşçilik", para(o.gunluk.brut)]]} />
         <Durak saat="13:00" baslik="Mikser kapıda, depo dolu." metin="Ne geldi, ne gitti, ne kaldı? Malzeme bitmeden haberin olsun." sayi={sayi(o.stok.kalan, 1)} birim={`${o.gz.birim} gazbeton kaldı`} liste={[["Gelen", `${sayi(o.stok.giris, 1)} ${o.gz.birim}`], ["Kullanılan", `${sayi(o.stok.cikis, 1)} ${o.gz.birim}`], ["Uyarı sınırı", `${sayi(o.gz.kritik, 1)} ${o.gz.birim}`]]} />
-        <Durak saat="17:30" baslik="Emeğin karşılığı kaç lira?" metin={oran === 100 ? "Dört blok bitti, havuz doldu. Anahtar teslim zamanı." : "Çubuğu oynat. Bloklar yükselsin, hakediş anında hesaplansın."} sayi={sayi(hak.net, 0)} birim="TL net" liste={[["Yapılan iş", para(hak.imalat)], [`KDV %${hak.oranlar.kdv}`, para(hak.kdv)], ["Kesintiler", `${hak.kesintiToplam ? "−" : ""}${para(hak.kesintiToplam)}`]]}>
-          <label className="pointer-events-auto mt-4 block"><span className="flex justify-between font-bold"><span>Yapılan iş</span><span className="tabular-nums">%{oran}</span></span><input type="range" min={0} max={100} value={oran} className="kaydirac" onChange={(e) => { oranR.current = +e.target.value; setOran(+e.target.value); }} /></label></Durak>
+        <Durak saat="17:30" baslik="Emeğin karşılığı kaç lira?" metin={oran === 100 ? "Dört blok bitti, havuz doldu. Anahtar teslim zamanı." : "Çubuğu oynat. Bloklar yükselsin, hakediş anında hesaplansın."} sayi={sayi(hak.net / 1e6, oran ? 1 : 0)} birim="milyon TL net" liste={[["Yapılan iş", `${sayi(hak.imalat, 0)} TL`], [`KDV %${hak.oranlar.kdv}`, `${sayi(hak.kdv, 0)} TL`], ["Kesintiler", `${hak.kesintiToplam ? "−" : ""}${sayi(hak.kesintiToplam, 0)} TL`]]}>
+          <label className="pointer-events-auto mt-4 block"><span className="flex justify-between font-bold"><span>Yapılan iş</span><span className="tabular-nums">%{oran}</span></span><input type="range" min={0} max={100} value={oran} className="kaydirac" onChange={(e) => { oranR.current = +e.target.value; setOran(+e.target.value); }} /></label><p className="text-sm">{DAIRE} daire, {sayi(ALAN, 0)} m² inşaat, m²'si {sayi(M2_FIYAT, 0)} TL.</p></Durak>
         <Durak gece saat="20:30" baslik="Gün biter, kaydı kalır." metin="Hava, yapılan iş, fotoğraflar. Yarın biri sorarsa cevabı defterde.">{d && <div className="pointer-events-auto mt-6 flex flex-wrap gap-3">{basla}</div>}</Durak>
       </div>
     </div>
     <section className="kap py-14 sm:py-20" aria-labelledby="tn-b"><h2 id="tn-b" className="max-w-[18ch] text-4xl leading-none font-extrabold tracking-tight sm:text-6xl">Sahadan ofise tek akış.</h2><p className="mt-4 max-w-[52ch] text-lg text-soluk">Bir yere yazdığın ötekine gider. Metraj hakedişe, avans kasaya, gelen malzeme deftere düşer.</p>
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">{KARTLAR.map(([b, ad]) => <li key={b} className={BOLUM_RENK[b]}><Bag b={b} className="kart kart-tikla kart-renk flex h-full flex-col p-5"><Sahne ad={BOLUM_IKON[b]} className="mb-4 h-32 w-full" /><strong className="text-xl font-extrabold tracking-tight">{ad}</strong><span className="mt-1 text-soluk">{CUMLE[BOLUM_IKON[b]]}</span></Bag></li>)}</ul>
-      <p className="mt-8 text-sm text-soluk">Sayfadaki rakamlar örnek konut şantiyesinden hesaplanır, fiyatlar gerçek değildir. Kayıtların bu cihazda kalır.</p></section>
+      <p className="mt-8 text-sm text-soluk">Hakediş, maketteki dört bloklu sitenin yaklaşık 2026 piyasa fiyatıyla hesabıdır, teklif yerine geçmez. Öteki rakamlar örnek konut şantiyesinden gelir. Kayıtların bu cihazda kalır.</p></section>
   </div>;
 }
 
